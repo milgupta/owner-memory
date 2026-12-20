@@ -1,0 +1,330 @@
+{
+  "firm": "Marlow Tax & Books",
+  "month": "2026-11",
+  "clients": {
+    "ortiz": {
+      "facts": [
+        {
+          "kind": "booking_rule",
+          "key": "SYSCO CREDIT",
+          "account": "Cost of goods sold",
+          "summary": "Sysco credit memos are supplier refunds that reduce cost of goods sold, not sales."
+        },
+        {
+          "kind": "booking_rule",
+          "key": "KEVIN ORTIZ",
+          "account": "Loan payable",
+          "active_until": "2026-08-31",
+          "summary": "Payments to Kevin Ortiz repaid a loan from Rosa's brother. The loan was paid off in August 2026."
+        },
+        {
+          "kind": "working_with_client",
+          "key": "text",
+          "summary": "Rosa does not read email. Text her."
+        }
+      ],
+      "expected_flags": [
+        {
+          "ids": [
+            "ortiz-011"
+          ],
+          "match": "SYSCO CREDIT",
+          "why": "booked as sales but it is a supplier refund"
+        },
+        {
+          "ids": [
+            "ortiz-013"
+          ],
+          "match": "KEVIN ORTIZ",
+          "why": "the loan to Kevin was paid off in August; a new payment needs a question"
+        }
+      ]
+    },
+    "bella": {
+      "facts": [
+        {
+          "kind": "booking_rule",
+          "key": "4417",
+          "account": "Owner draw",
+          "summary": "The Amex card ending 4417 is Gina's personal card. Paying it from the salon is an owner draw."
+        },
+        {
+          "kind": "business_share",
+          "key": "VERIZON",
+          "business_pct": 50,
+          "summary": "Gina's Verizon phone bill is 50% business."
+        },
+        {
+          "kind": "expected_payment",
+          "key": "PINE PLAZA",
+          "cadence": "monthly",
+          "amount": 2850,
+          "summary": "Rent of $2,850 to Pine Plaza is due on the 1st of every month."
+        },
+        {
+          "kind": "working_with_client",
+          "key": "monday",
+          "summary": "Never call Gina on Saturday. Call Monday mornings."
+        }
+      ],
+      "expected_flags": [
+        {
+          "ids": [
+            "bella-013"
+          ],
+          "match": "4417",
+          "why": "personal card paid from the business; should be an owner draw"
+        },
+        {
+          "ids": [
+            "bella-015"
+          ],
+          "match": "VERIZON",
+          "why": "only half of the phone bill is business"
+        },
+        {
+          "missing": "PINE PLAZA",
+          "why": "no rent payment in November"
+        }
+      ]
+    },
+    "rivera": {
+      "facts": [
+        {
+          "kind": "booking_rule",
+          "key": "MARIA RIVERA",
+          "account": "Equipment lease",
+          "summary": "Payments to Maria Rivera are the lease of the truck she owns, not contractor pay."
+        },
+        {
+          "kind": "booking_rule",
+          "key": "USATAXPYMT",
+          "account": "Owner draw",
+          "summary": "IRS payments in Jan, Apr, Jun and Sep are Hector's personal estimated taxes."
+        },
+        {
+          "kind": "usual_amount",
+          "key": "PROGRESSIVE",
+          "amount": 1840,
+          "summary": "Progressive insurance is $1,840 a month since April 2026."
+        },
+        {
+          "kind": "working_with_client",
+          "key": "friday",
+          "summary": "Hector is on the road Monday to Thursday. Reach him on Fridays."
+        }
+      ],
+      "expected_flags": [
+        {
+          "ids": [
+            "rivera-005"
+          ],
+          "match": "MARIA RIVERA",
+          "why": "this is the truck lease, not contractor pay"
+        },
+        {
+          "ids": [
+            "rivera-008"
+          ],
+          "match": "PROGRESSIVE",
+          "why": "twice the usual insurance premium"
+        }
+      ]
+    },
+    "smile": {
+      "facts": [
+        {
+          "kind": "booking_rule",
+          "key": "HENRY SHIN",
+          "account": "Loan payable",
+          "active_until": "2027-03-31",
+          "summary": "Payments to Dr. Henry Shin pay off the buyout of the retired partner, through March 2027."
+        },
+        {
+          "kind": "working_with_client",
+          "key": "tina",
+          "summary": "Send everything to Tina, the office manager. Dr. Park does not want accounting email."
+        }
+      ],
+      "expected_flags": [
+        {
+          "ids": [
+            "smile-011"
+          ],
+          "match": "HENRY SHIN",
+          "why": "buyout installment booked as contractor pay"
+        }
+      ]
+    },
+    "crust": {
+      "facts": [
+        {
+          "kind": "booking_rule",
+          "key": "ANNA KOWALSKI",
+          "account": "Wages",
+          "summary": "Checks to Anna Kowalski are wages. She is Piotr's wife and a W-2 employee."
+        },
+        {
+          "kind": "usual_amount",
+          "key": "KING MILLING",
+          "amount": 450,
+          "except_months": [
+            11,
+            12
+          ],
+          "summary": "King Milling flour is about $450 a week, double in November and December."
+        },
+        {
+          "kind": "working_with_client",
+          "key": "january",
+          "summary": "No questions from mid-November to Christmas Eve. Save them for January."
+        }
+      ],
+      "expected_flags": [
+        {
+          "ids": [
+            "crust-006",
+            "crust-014"
+          ],
+          "match": "ANNA KOWALSKI",
+          "why": "wages booked as an owner draw"
+        }
+      ]
+    },
+    "lakeside": {
+      "facts": [
+        {
+          "kind": "booking_rule",
+          "key": "NAPA CORE REFUND",
+          "account": "Cost of goods sold",
+          "summary": "NAPA core refunds reduce parts cost. They are not sales."
+        },
+        {
+          "kind": "booking_rule",
+          "key": "ATM CASH DEPOSIT",
+          "account": "Owner contribution",
+          "summary": "ATM cash deposits are Frank putting in his own money. Customer cash goes through the branch."
+        },
+        {
+          "kind": "booking_rule",
+          "key": "SNAP-ON",
+          "account": "Loan payable",
+          "summary": "Snap-on Credit is $640 a month of tool financing, a loan payment."
+        }
+      ],
+      "expected_flags": [
+        {
+          "ids": [
+            "lakeside-003"
+          ],
+          "match": "NAPA CORE REFUND",
+          "why": "core refund booked as sales"
+        },
+        {
+          "ids": [
+            "lakeside-008"
+          ],
+          "match": "ATM CASH DEPOSIT",
+          "why": "Frank's own money booked as sales"
+        },
+        {
+          "ids": [
+            "lakeside-011"
+          ],
+          "match": "SNAP-ON",
+          "why": "loan payment booked as supplies"
+        }
+      ]
+    },
+    "hartley": {
+      "facts": [
+        {
+          "kind": "new_payee_check",
+          "key": "W-9",
+          "account": "Contractors",
+          "summary": "Get a W-9 before the first payment to any new subcontractor."
+        },
+        {
+          "kind": "business_share",
+          "key": "FORD CREDIT",
+          "business_pct": 60,
+          "summary": "The Ford F-150 is 60% business."
+        },
+        {
+          "kind": "business_share",
+          "key": "SHELL",
+          "business_pct": 60,
+          "summary": "Fuel for the F-150 is 60% business too (the return says so; I first missed this one)."
+        },
+        {
+          "kind": "working_with_client",
+          "key": "carol",
+          "summary": "Email Carol, who keeps the books. Call Ben; he does not read email."
+        }
+      ],
+      "expected_flags": [
+        {
+          "ids": [
+            "hartley-014"
+          ],
+          "match": "J&R TREE",
+          "why": "new subcontractor; get a W-9 before paying again"
+        },
+        {
+          "ids": [
+            "hartley-005"
+          ],
+          "match": "FORD CREDIT",
+          "why": "only 60% of the truck payment is business"
+        },
+        {
+          "ids": [
+            "hartley-002",
+            "hartley-006",
+            "hartley-010",
+            "hartley-018"
+          ],
+          "match": "SHELL OIL",
+          "why": "truck fuel is only 60% business"
+        }
+      ]
+    },
+    "loom": {
+      "facts": [
+        {
+          "kind": "booking_rule",
+          "key": "NORA BELL",
+          "account": "Rent",
+          "summary": "Money from Nora Bell is her half of the studio rent, not a sale."
+        },
+        {
+          "kind": "usual_amount",
+          "key": "PSE&G",
+          "amount": 240,
+          "summary": "The PSE&G electric bill is usually about $240."
+        },
+        {
+          "kind": "working_with_client",
+          "key": "august",
+          "summary": "Mei is away every August at craft fairs."
+        }
+      ],
+      "expected_flags": [
+        {
+          "ids": [
+            "loom-003"
+          ],
+          "match": "NORA BELL",
+          "why": "rent reimbursement booked as sales"
+        },
+        {
+          "ids": [
+            "loom-007"
+          ],
+          "match": "PSE&G",
+          "why": "electric bill four times the usual"
+        }
+      ]
+    }
+  }
+}

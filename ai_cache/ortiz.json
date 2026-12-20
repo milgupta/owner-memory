@@ -1,0 +1,130 @@
+{
+  "client": "ortiz",
+  "request_sha256": "56d4c59eb8b5314ab1634ba9182dc94a54c01e5157b4e47ef0a549714bc2f58f",
+  "call": {
+    "model": "claude-opus-5-5",
+    "seconds": 16.3,
+    "input_tokens": 23347,
+    "output_tokens": 2075
+  },
+  "facts": [
+    {
+      "summary": "Monthly $1,500 Zelle payments to Kevin Ortiz (Rosa's brother) repaid a $33,000 interest-free loan. They were booked to Loan payable, not expense. The loan was paid off with the 2026-08-15 payment, so ask Rosa about any later payment to Kevin.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 13,
+          "quote": "He lent us $33,000 in 2023 when the hood system died."
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 7,
+          "quote": "Loan from shareholder's relative (Kevin Ortiz), balance $12,000 at 12/31/2025"
+        },
+        {
+          "file": "emails.txt",
+          "line": 42,
+          "quote": "Saw the last $1,500 to Kevin go out. That's the loan paid off."
+        }
+      ],
+      "match_text": "ZELLE TO KEVIN ORTIZ",
+      "direction": "money_out",
+      "account": "Loan payable",
+      "active_until": "2026-08-15",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 1500,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Sysco credit memo refunds are supplier credits. Book them as a reduction of cost of goods sold, not as sales or other income.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "return_2025.txt",
+          "line": 8,
+          "quote": "Supplier credits from Sysco are recorded as a reduction of cost of goods sold"
+        },
+        {
+          "file": "books.csv",
+          "line": 7,
+          "quote": "SYSCO CREDIT MEMO REFUND,74.39,Cost of goods sold,supplier credit"
+        },
+        {
+          "file": "books.csv",
+          "line": 518,
+          "quote": "SYSCO CREDIT MEMO REFUND,151.88,Cost of goods sold,supplier credit"
+        }
+      ],
+      "match_text": "SYSCO CREDIT MEMO REFUND",
+      "direction": "money_in",
+      "account": "Cost of goods sold",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Contact Rosa Ortiz by text message at her usual number, not by email. She says she never checks email.",
+      "kind": "working_with_client",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 35,
+          "quote": "Dale please just text me, I never check this email."
+        }
+      ],
+      "match_text": "",
+      "direction": "either",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.9
+    },
+    {
+      "summary": "Rent of $4,200 is paid by check to Brookline Realty on the 1st of every month and has not changed since January 2025.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "books.csv",
+          "line": 2,
+          "quote": "2025-01-01,CHECK 1494 BROOKLINE REALTY,-4200.00,Rent,"
+        },
+        {
+          "file": "books.csv",
+          "line": 504,
+          "quote": "2026-10-01,CHECK 1515 BROOKLINE REALTY,-4200.00,Rent,"
+        }
+      ],
+      "match_text": "BROOKLINE REALTY",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 4200,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.7
+    }
+  ],
+  "note": ""
+}

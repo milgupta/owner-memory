@@ -1,0 +1,196 @@
+{
+  "client": "rivera",
+  "request_sha256": "180a7cab186d6bbdeef04d4d32f568b8afea5429ebcb1e9019da5c73182589c6",
+  "call": {
+    "model": "claude-opus-5-5",
+    "seconds": 13.3,
+    "input_tokens": 18010,
+    "output_tokens": 1848
+  },
+  "facts": [
+    {
+      "summary": "The $2,000 monthly transfers to Maria Rivera (Hector's wife) are lease payments on the 2019 Freightliner she owns. Book them to Equipment lease, not to wages or owner draw. This is a related-party lease, and the written lease is on file.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 13,
+          "quote": "She owns the 2019 Freightliner in her name and the LLC leases it from her,"
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 5,
+          "quote": "2019 Freightliner leased from Maria Rivera, related party, written lease on file"
+        },
+        {
+          "file": "books.csv",
+          "line": 354,
+          "quote": "2026-10-05,ONLINE TRANSFER TO MARIA RIVERA,-2000.00,Equipment lease,truck lease"
+        }
+      ],
+      "match_text": "TRANSFER TO MARIA RIVERA",
+      "direction": "money_out",
+      "account": "Equipment lease",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "The truck lease payment to Maria Rivera is $2,000 and is paid around the 5th of every month. Follow up if a month is missing or the amount is different.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 14,
+          "quote": "$2,000 a month. We have a written lease, I can send it."
+        },
+        {
+          "file": "books.csv",
+          "line": 2,
+          "quote": "2025-01-05,ONLINE TRANSFER TO MARIA RIVERA,-2000.00,Equipment lease,truck lease"
+        }
+      ],
+      "match_text": "TRANSFER TO MARIA RIVERA",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 2000,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.9
+    },
+    {
+      "summary": "IRS USATAXPYMT payments from the business account are Hector's personal 1040-ES estimated taxes. Book them to Owner draw, not to Taxes and licenses.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 29,
+          "quote": "Yes those are my estimates. Easier to pay from the business."
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 7,
+          "quote": "are Hector's personal 1040-ES payments, recorded as owner draws."
+        },
+        {
+          "file": "books.csv",
+          "line": 344,
+          "quote": "2026-09-14,IRS USATAXPYMT,-3500.00,Owner draw,Hector 1040-ES"
+        }
+      ],
+      "match_text": "IRS USATAXPYMT",
+      "direction": "money_out",
+      "account": "Owner draw",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Hector's estimated tax payments of $3,500 are made around the 14th of January, April, June and September.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 22,
+          "quote": "in January, April, June and September are your personal estimated taxes, right?"
+        },
+        {
+          "file": "books.csv",
+          "line": 59,
+          "quote": "2025-04-14,IRS USATAXPYMT,-3500.00,Owner draw,Hector 1040-ES"
+        },
+        {
+          "file": "books.csv",
+          "line": 292,
+          "quote": "2026-06-14,IRS USATAXPYMT,-3500.00,Owner draw,Hector 1040-ES"
+        }
+      ],
+      "match_text": "IRS USATAXPYMT",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "quarterly",
+      "due_months": [
+        1,
+        4,
+        6,
+        9
+      ],
+      "expected_amount": 3500,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.85
+    },
+    {
+      "summary": "The Progressive commercial truck insurance premium is paid monthly around the 9th. It is $1,840 a month since the April 2026 renewal; it was $1,760 before that.",
+      "kind": "usual_amount",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 36,
+          "quote": "Progressive renewed, it goes up to $1,840 a month from April."
+        },
+        {
+          "file": "books.csv",
+          "line": 256,
+          "quote": "2026-04-09,PROGRESSIVE COMM INS,-1840.00,Insurance,"
+        }
+      ],
+      "match_text": "PROGRESSIVE COMM INS",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 1840,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.9
+    },
+    {
+      "summary": "Hector is on the road Monday to Thursday, often without signal. Contact him on Fridays, when he is home.",
+      "kind": "working_with_client",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 43,
+          "quote": "I'm on the road Monday to Thursday, no signal half the time. Fridays I'm home."
+        }
+      ],
+      "match_text": "",
+      "direction": "either",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.9
+    }
+  ],
+  "note": ""
+}

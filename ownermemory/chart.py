@@ -1,0 +1,26 @@
+"""The firm's standard chart of accounts, by name. Small on purpose: these are small businesses."""
+
+ACCOUNTS = [
+    "Sales",
+    "Other income",
+    "Cost of goods sold",
+    "Rent",
+    "Utilities",
+    "Wages",
+    "Payroll taxes",
+    "Contractors",
+    "Supplies",
+    "Repairs and maintenance",
+    "Vehicle and fuel",
+    "Phone and internet",
+    "Insurance",
+    "Software and subscriptions",
+    "Advertising",
+    "Bank and card fees",
+    "Taxes and licenses",
+    "Equipment",
+    "Equipment lease",
+    "Loan payable",
+    "Owner draw",
+    "Owner contribution",
+]

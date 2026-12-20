@@ -1,0 +1,122 @@
+{
+  "client": "loom",
+  "request_sha256": "454e70cb6305877bef7f64eab41be6c0424a8086b8a52e6dd07c19641b771bac",
+  "call": {
+    "model": "claude-opus-5-5",
+    "seconds": 15.8,
+    "input_tokens": 15694,
+    "output_tokens": 1866
+  },
+  "facts": [
+    {
+      "summary": "The $900 Zelle from Nora Bell (Mei's sister) is not a sale. Nora shares the studio and pays back half the rent, so book it to Rent to offset the rent expense.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 13,
+          "quote": "She uses half the studio for her pottery"
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 4,
+          "quote": "net of $10,800 reimbursed by Nora Bell for shared space"
+        },
+        {
+          "file": "books.csv",
+          "line": 5,
+          "quote": "ZELLE FROM NORA BELL,900.00,Rent,Nora half of rent"
+        }
+      ],
+      "match_text": "ZELLE FROM NORA BELL",
+      "direction": "money_in",
+      "account": "Rent",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Nora Bell's $900 rent share should arrive around the 3rd of every month. If it is missing or a different amount, ask Mei.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 6,
+          "quote": "$900 comes in from Nora Bell on the 3rd of each month"
+        },
+        {
+          "file": "books.csv",
+          "line": 337,
+          "quote": "ZELLE FROM NORA BELL,900.00,Rent,Nora half of rent"
+        }
+      ],
+      "match_text": "ZELLE FROM NORA BELL",
+      "direction": "money_in",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 900,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.9
+    },
+    {
+      "summary": "The studio rent check to Millworks Building is normally $1,800 a month. Gross rent was $21,600 for 2025, with half reimbursed by Nora.",
+      "kind": "usual_amount",
+      "evidence": [
+        {
+          "file": "return_2025.txt",
+          "line": 4,
+          "quote": "Rent (line 20b): $10,800 (net of $10,800 reimbursed"
+        }
+      ],
+      "match_text": "MILLWORKS BUILDING",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 1800,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.75
+    },
+    {
+      "summary": "Mei Lin is away all of August doing craft fairs. Do not expect replies in August; anything urgent waits until September.",
+      "kind": "working_with_client",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 27,
+          "quote": "Reminder I'm gone all of August doing craft fairs."
+        }
+      ],
+      "match_text": "",
+      "direction": "either",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [
+        8
+      ],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.8
+    }
+  ],
+  "note": ""
+}

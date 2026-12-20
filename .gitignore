@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+runs/
+ai_cache/*-note-*.json
+.env

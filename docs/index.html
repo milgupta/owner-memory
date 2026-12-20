@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>owner memory</title>
+<script>window.OM_STATIC = true; document.documentElement.classList.add('light');</script>
+<style>
+  :root {
+    --bg: #fbf7f3; --panel: #ffffff; --ink: #1c1917; --muted: #78716c; --line: #eee7e0;
+    --or: #ea580c; --or-dark: #c2410c; --or-soft: #fff1e6; --or-line: #fed7b5;
+    --ok: #15803d; --ok-soft: #e7f6ec; --bad: #b91c1c; --bad-soft: #fdecec; --chip: #f5f0eb; --hl: #ffe8c2;
+    --shadow: 0 1px 2px rgba(60,30,10,.04), 0 10px 28px rgba(60,30,10,.07);
+    --sans: "Instrument Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--ink); font: 15px/1.5 var(--sans); position: relative; min-height: 100vh; }
+  body::before { content: ""; position: absolute; z-index: -1; top: 10px; left: 12px; right: 12px; height: 380px; border-radius: 28px;
+    background: radial-gradient(40% 60% at 15% 30%, rgba(255,255,255,.8), transparent 70%),
+                radial-gradient(35% 50% at 85% 20%, rgba(255,255,255,.7), transparent 70%),
+                linear-gradient(180deg, #ffd9b8 0%, #ffeedd 55%, var(--bg) 100%); }
+  a { color: var(--or-dark); text-decoration: none; }
+  header { position: sticky; top: 14px; z-index: 5; margin: 14px auto 0; width: calc(100% - 40px); max-width: 980px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+    padding: 12px 18px; display: flex; align-items: center; gap: 14px; }
+  .brand { font-weight: 700; font-size: 17px; color: var(--ink); display: flex; align-items: center; gap: 9px; letter-spacing: -.02em; }
+  .brand::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 4px solid var(--or); box-shadow: 0 0 0 3px var(--or-soft); }
+  header .home { margin-left: auto; background: var(--ink); color: #fff; padding: 7px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: clamp(30px, 4.5vw, 44px); line-height: 1.1; font-weight: 600; letter-spacing: -.035em; margin: 0 0 10px; }
+  h1 span { color: var(--or); }
+  .sub { color: var(--muted); font-size: 17px; margin: 0 0 26px; max-width: 56ch; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 30px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .stat b { display: block; font-size: 32px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  .stat.or b { color: var(--or); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .client { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow);
+    color: var(--ink); display: block; transition: transform .12s, border-color .12s; }
+  .client:hover { transform: translateY(-2px); border-color: var(--or-line); }
+  .client .name { font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+  .client .biz { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .badge { display: inline-block; font-weight: 700; font-size: 13px; border-radius: 999px; padding: 4px 12px; }
+  .badge.bad { background: var(--or-soft); color: var(--or-dark); }
+  .badge.good { background: var(--ok-soft); color: var(--ok); }
+  .back { display: inline-block; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+  .tips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 20px; }
+  .tip { background: var(--panel); border: 1px solid var(--or-line); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+  .tip::before { content: "Tip"; font-weight: 700; color: var(--or); margin-right: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .seg { scroll-margin-top: 90px; display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px; box-shadow: var(--shadow); margin-bottom: 18px; }
+  .seg button { border: 0; background: none; font: 600 15px var(--sans); padding: 9px 16px; border-radius: 10px; color: var(--muted); cursor: pointer; }
+  .seg button.sel { background: var(--or); color: #fff; }
+  .seg button i { font-style: normal; opacity: .8; margin-left: 6px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; margin-bottom: 12px; box-shadow: var(--shadow); transition: opacity .2s; }
+  .card.done { opacity: .4; }
+  .top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .what { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+  .amt { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .date { color: var(--muted); font-size: 13px; }
+  .lines { margin: 12px 0 0; display: grid; gap: 6px; }
+  .lines div { display: flex; gap: 10px; font-size: 15px; }
+  .lines .k { width: 92px; flex: none; color: var(--muted); font-size: 13.5px; padding-top: 1px; }
+  .lines .no { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .lines .yes { color: var(--ok); font-weight: 600; }
+  .why { background: var(--or-soft); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-size: 15px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  button { font: 600 14px var(--sans); border-radius: 10px; padding: 8px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.main { background: var(--or); border-color: var(--or); color: #fff; }
+  button.main:hover { background: var(--or-dark); }
+  button.yes { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  button.no { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  button:disabled { opacity: .5; cursor: default; }
+  .proof { font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--chip); border: 0; color: var(--ink); font-weight: 500; }
+  .proof b { color: var(--ok); margin-right: 3px; }
+  .fact .text { font-size: 16px; }
+  .fact.off { opacity: .5; }
+  .sure { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .warn { color: var(--bad); font-size: 13.5px; margin-top: 8px; }
+  .ftabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .ftabs button.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .viewer { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); max-height: 560px; overflow: auto; padding: 10px 0; font: 12.5px/1.7 var(--mono); }
+  .viewer div { display: flex; gap: 14px; padding: 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .viewer .n { color: var(--muted); min-width: 32px; text-align: right; flex: none; user-select: none; }
+  .viewer .cited { background: var(--or-soft); }
+  .viewer .hl { background: var(--hl); }
+  textarea { width: 100%; min-height: 76px; font: 15px/1.5 var(--sans); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); resize: vertical; }
+  .empty { text-align: center; padding: 36px; color: var(--muted); font-size: 16px; }
+  .empty b { display: block; font-size: 34px; margin-bottom: 6px; color: var(--ok); }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--or); border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  footer { max-width: 980px; margin: 0 auto; padding: 0 20px 36px; color: var(--muted); font-size: 13px; }
+  :focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="#/">owner memory</a><a class="home" href="#/">All clients</a></header>
+<main id="app"><p><span class="spin"></span>Loading…</p></main>
+<footer>Student project. The accounting firm, its owner and its clients are made up. Not affiliated with Numica.</footer>
+<div id="toast"></div>
+<script>
+const STATIC = !!window.OM_STATIC;
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = x => (x < 0 ? "−" : "+") + "$" + Math.abs(x).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const day = iso => { const [y, m, d] = iso.split("-").map(Number); return `${MON[m-1]} ${d}, ${y}`; };
+const FILES = {"emails.txt": "Emails", "return_2025.txt": "Tax return", "books.csv": "Old books", "added_note.txt": "Your note"};
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+
+async function api(path) {
+  const url = STATIC ? "data/" + (path === "/api/firm" ? "firm.json" : "clients/" + path.split("/").pop() + ".json") : path;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("Could not load the page.");
+  return r.json();
+}
+const reviews = JSON.parse(localStorage.getItem("om-reviews") || "{}");
+const handled = JSON.parse(localStorage.getItem("om-handled") || "{}");
+const save = () => { localStorage.setItem("om-reviews", JSON.stringify(reviews)); localStorage.setItem("om-handled", JSON.stringify(handled)); };
+const used = f => f.verified && reviews[f.id] !== "no";
+
+// ---------------------------------------------------------------- home
+async function home() {
+  const f = await api("/api/firm");
+  const month = FULL[Number(f.month.split("-")[1]) - 1];
+  const problems = f.clients.reduce((a, c) => a + c.flags, 0);
+  const s = f.scorecard;
+  app.innerHTML = `
+    <h1>The old accountant retired. <span>Claude remembers what he knew.</span></h1>
+    <p class="sub">Claude read ${esc(f.seller)}'s emails, books and tax returns. Now it checks every new month for things he would have caught.</p>
+    <div class="stats">
+      <div class="stat"><b>${f.clients.length}</b><span>clients</span></div>
+      <div class="stat"><b>${f.clients.reduce((a, c) => a + c.facts, 0)}</b><span>things remembered</span></div>
+      <div class="stat or"><b>${problems}</b><span>problems in ${month}</span></div>
+      ${s ? `<div class="stat"><b>${s.false_flags}</b><span>false alarms</span></div>` : ""}
+    </div>
+    <div class="grid">${f.clients.map(c => `
+      <a class="client" href="#/client/${c.id}">
+        <div class="name">${esc(c.name)}</div><div class="biz">${esc(c.business)}</div>
+        ${c.error ? `<span class="badge bad">Not read yet</span>` : c.flags ? `<span class="badge bad">${c.flags} problem${c.flags > 1 ? "s" : ""}</span>` : `<span class="badge good">All good</span>`}
+      </a>`).join("")}</div>`;
+}
+
+// ---------------------------------------------------------------- one client
+let view = null, tab = "problems", fileTab = null, fileLine = null;
+async function client(id) { view = await api("/api/clients/" + id); tab = "problems"; fileTab = null; fileLine = null; render(); }
+
+function emailDate(lines, n) {
+  for (let i = n - 1; i >= 0; i--) { const m = /^Date:\s*(\d{4}-\d{2}-\d{2})/.exec(lines[i]); if (m) return day(m[1]); }
+  return "";
+}
+function where(ev) {
+  const lines = view.files[ev.file] || [], n = ev.found_line || ev.line;
+  if (ev.file === "emails.txt") return "Email " + emailDate(lines, n);
+  if (ev.file === "books.csv") { const d = (lines[n - 1] || "").split(",")[0]; return "Books " + (/^\d{4}-/.test(d) ? day(d) : ""); }
+  return FILES[ev.file] || ev.file;
+}
+const proofs = f => f.evidence.map(ev => `<button class="proof" data-file="${esc(ev.file)}" data-line="${ev.found_line || ev.line}">${ev.found ? "<b>✓</b>" : ""}${esc(where(ev))}</button>`).join("");
+
+function problemList() {
+  const byId = Object.fromEntries(view.facts.map(f => [f.id, f]));
+  const lines = Object.fromEntries(view.month.map(l => [l.id, l]));
+  const groups = {};
+  for (const fl of view.flags.filter(fl => used(byId[fl.fact]))) (groups[fl.line || "missing:" + fl.fact] ??= []).push(fl);
+  return {byId, lines, groups, keys: Object.keys(groups).sort((a, b) => (lines[a]?.date || "9") < (lines[b]?.date || "9") ? -1 : 1)};
+}
+
+function render() {
+  const v = view, p = problemList();
+  const tips = v.facts.filter(f => f.kind === "working_with_client" && used(f));
+  const open = p.keys.filter(k => !handled[k]).length;
+  let body = "";
+  if (tab === "problems") body = p.keys.length ? p.keys.map(k => problemCard(k, p)).join("")
+    : `<div class="card empty"><b>✓</b>Nothing looks wrong this month.</div>`;
+  if (tab === "memory") body = v.facts.map(factCard).join("") + noteBox();
+  if (tab === "files") body = filesView();
+  app.innerHTML = `
+    <a class="back" href="#/">← All clients</a>
+    <h1>${esc(v.info.name)}</h1>
+    <p class="sub" style="margin-bottom:10px">${esc(v.info.business)} · ${esc(v.info.contact)}</p>
+    ${v.error ? `<p class="warn">Claude hasn't read this client yet.</p>` : ""}
+    <div class="tips">${tips.map(f => `<div class="tip">${esc(f.summary)}</div>`).join("")}</div>
+    <div class="seg">
+      <button data-tab="problems" class="${tab === "problems" ? "sel" : ""}">Problems<i>${open}</i></button>
+      <button data-tab="memory" class="${tab === "memory" ? "sel" : ""}">What Claude remembers<i>${v.facts.length}</i></button>
+      <button data-tab="files" class="${tab === "files" ? "sel" : ""}">Owner's files</button>
+    </div>
+    <div id="body">${body}</div>`;
+  wire();
+}
+
+function problemCard(k, p) {
+  const fls = p.groups[k], ln = p.lines[k];
+  const facts = [...new Set(fls.map(f => f.fact))].map(id => p.byId[id]);
+  const acct = fls.find(f => f.type === "account");
+  const top = ln
+    ? `<div class="top"><span class="what">${esc(ln.desc)}</span><span class="amt">${usd(ln.amount)}</span></div><div class="date">${day(ln.date)}</div>
+       <div class="lines">
+         ${acct ? `<div><span class="k">Booked as</span><span class="no">${esc(ln.ai_account)}</span></div>
+                   <div><span class="k">Should be</span><span class="yes">${esc(p.byId[acct.fact].account)}</span></div>` : ""}
+         ${fls.filter(f => f.type !== "account").map(f => `<div><span class="k">Problem</span><span>${esc(f.text)}</span></div>`).join("")}
+       </div>`
+    : `<div class="top"><span class="what">Missing: ${esc(facts[0].match_text)}</span></div>
+       <div class="lines"><div><span class="k">Problem</span><span>It should be here this month, but it isn't.</span></div></div>`;
+  return `<div class="card ${handled[k] ? "done" : ""}">${top}
+    ${facts.map(f => `<div class="why"><b>Why:</b> ${esc(f.summary)}</div>`).join("")}
+    <div class="row">${facts.map(proofs).join("")}<span style="margin-left:auto"></span>
+      <button class="${handled[k] ? "" : "main"}" data-handle="${esc(k)}">${handled[k] ? "Undo" : "Done ✓"}</button></div></div>`;
+}
+
+function factCard(f) {
+  const r = reviews[f.id];
+  return `<div class="card fact ${used(f) ? "" : "off"}">
+    <div class="text">${esc(f.summary)}</div>
+    ${f.verified ? "" : `<div class="warn">Claude's proof wasn't found in the files, so this isn't used.</div>`}
+    <div class="row">${proofs(f)}<span class="sure">${Math.round((f.confidence || 0) * 100)}% sure</span></div>
+    <div class="row">
+      <button class="${r === "ok" ? "yes" : ""}" data-review="${f.id}|ok">👍 Right</button>
+      <button class="${r === "no" ? "no" : ""}" data-review="${f.id}|no">👎 Wrong</button></div></div>`;
+}
+
+function noteBox() {
+  return `<div class="card"><div class="what" style="margin-bottom:8px">Teach Claude something new</div>
+    <textarea id="note" placeholder="Example: Rosa's nephew Danny does deliveries now. Pay him as a contractor.">${esc(view.note || "")}</textarea>
+    <div class="row"><button class="main" id="reread" ${STATIC ? "disabled" : ""}>Teach Claude</button>
+    <span class="date" id="rstat">${STATIC ? "Works in the local version." : ""}</span></div></div>`;
+}
+
+function filesView() {
+  const names = Object.keys(view.files);
+  fileTab = fileTab || names[0];
+  const lines = view.files[fileTab] || [];
+  const cited = new Set(view.facts.flatMap(f => f.evidence.filter(e => e.file === fileTab && e.found).map(e => e.found_line)));
+  return `<div class="ftabs">${names.map(n => `<button data-file-tab="${esc(n)}" class="${n === fileTab ? "sel" : ""}">${esc(FILES[n] || n)}</button>`).join("")}</div>
+    <div class="viewer" id="viewer">${lines.map((t, i) => `<div id="L${i + 1}" class="${i + 1 === fileLine ? "hl" : cited.has(i + 1) ? "cited" : ""}"><span class="n">${i + 1}</span><span>${esc(t)}</span></div>`).join("")}</div>`;
+}
+
+function wire() {
+  app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; fileLine = null; render(); });
+  app.querySelectorAll("[data-file-tab]").forEach(b => b.onclick = () => { fileTab = b.dataset.fileTab; fileLine = null; render(); });
+  app.querySelectorAll(".proof").forEach(b => b.onclick = () => {
+    tab = "files"; fileTab = b.dataset.file; fileLine = Number(b.dataset.line); render();
+    const box = document.getElementById("viewer"), el = document.getElementById("L" + fileLine);
+    if (el) box.scrollTop = el.offsetTop - box.clientHeight / 3;
+    document.querySelector(".seg").scrollIntoView({behavior: "smooth"});
+  });
+  app.querySelectorAll("[data-review]").forEach(b => b.onclick = () => {
+    const [id, val] = b.dataset.review.split("|");
+    reviews[id] = reviews[id] === val ? undefined : val; save();
+    const y = scrollY; render(); scrollTo(0, y);
+    toast(!reviews[id] ? "Cleared" : val === "no" ? "Got it. Claude won't use that." : "Thanks!");
+  });
+  app.querySelectorAll("[data-handle]").forEach(b => b.onclick = () => {
+    const k = b.dataset.handle; handled[k] = !handled[k]; save();
+    const y = scrollY; render(); scrollTo(0, y);
+  });
+  const rr = document.getElementById("reread");
+  if (rr && !STATIC) rr.onclick = reread;
+}
+
+async function reread() {
+  const text = document.getElementById("note").value.trim();
+  if (!text) return toast("Write something first.");
+  const btn = document.getElementById("reread"), st = document.getElementById("rstat");
+  btn.disabled = true; st.innerHTML = `<span class="spin"></span>Claude is reading again…`;
+  try {
+    const r = await fetch(`/api/clients/${view.info.id}/note`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})});
+    const data = await r.json();
+    if (data.error && !data.facts?.length) throw new Error(data.error);
+    const before = view.facts.length; view = data; tab = "memory"; render();
+    toast(`Claude now remembers ${view.facts.length} things (was ${before}).`);
+  } catch (e) { btn.disabled = false; st.textContent = "Didn't work: " + e.message; }
+}
+
+async function route() {
+  const h = location.hash || "#/";
+  scrollTo(0, 0);
+  try { h.startsWith("#/client/") ? await client(h.split("/")[2]) : await home(); }
+  catch (e) { app.innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+{
+  "client": "crust",
+  "request_sha256": "494aed221bdbe0fc07adfcdd6e0d75714c2665c01d0ec6b4ce6257354817d5b3",
+  "call": {
+    "model": "claude-opus-5-5",
+    "seconds": 10.9,
+    "input_tokens": 17995,
+    "output_tokens": 1437
+  },
+  "facts": [
+    {
+      "summary": "Checks to Anna Kowalski (shareholder's wife) are her W-2 wages for counter work, not owner draws. Book to Wages.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 13,
+          "quote": "my wife works the counter about 25 hours a week"
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 4,
+          "quote": "includes Anna Kowalski, spouse of shareholder, W-2 employee"
+        },
+        {
+          "file": "books.csv",
+          "line": 4,
+          "quote": "CHECK 1160 ANNA KOWALSKI,-1150.00,Wages,Anna payroll"
+        }
+      ],
+      "match_text": "ANNA KOWALSKI",
+      "direction": "money_out",
+      "account": "Wages",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Anna Kowalski is paid a flat $1,150 by check every two weeks. A different amount or a missed check should be asked about.",
+      "kind": "usual_amount",
+      "evidence": [
+        {
+          "file": "books.csv",
+          "line": 4,
+          "quote": "CHECK 1160 ANNA KOWALSKI,-1150.00,Wages,Anna payroll"
+        },
+        {
+          "file": "books.csv",
+          "line": 404,
+          "quote": "CHECK 1207 ANNA KOWALSKI,-1150.00,Wages,Anna payroll"
+        }
+      ],
+      "match_text": "ANNA KOWALSKI",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 1150,
+      "tolerance_pct": 1,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.85
+    },
+    {
+      "summary": "King Milling flour orders run about $410-$495 a week, but roughly double in November and December every year for the holiday season. That is normal.",
+      "kind": "usual_amount",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 20,
+          "quote": "November and December we double the flour order from King Milling"
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 6,
+          "quote": "Flour purchases roughly double in November and December (holiday season)."
+        },
+        {
+          "file": "books.csv",
+          "line": 189,
+          "quote": "2025-11-04,KING MILLING CO,-930.61,Cost of goods sold,"
+        }
+      ],
+      "match_text": "KING MILLING CO",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 455,
+      "tolerance_pct": 15,
+      "except_months": [
+        11,
+        12
+      ],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.9
+    },
+    {
+      "summary": "Rent of $3,100 is paid by check to Main St Properties on the 1st of every month.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "books.csv",
+          "line": 2,
+          "quote": "2025-01-01,CHECK 1208 MAIN ST PROPERTIES,-3100.00,Rent,"
+        },
+        {
+          "file": "books.csv",
+          "line": 391,
+          "quote": "2026-10-01,CHECK 1229 MAIN ST PROPERTIES,-3100.00,Rent,"
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 5,
+          "quote": "Rents (line 11): $37,200"
+        }
+      ],
+      "match_text": "MAIN ST PROPERTIES",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 3100,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.85
+    },
+    {
+      "summary": "Do not send Piotr questions from mid-November until Christmas Eve; save them and send them all together in January.",
+      "kind": "working_with_client",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 28,
+          "quote": "no questions from the middle of November until Christmas Eve"
+        },
+        {
+          "file": "emails.txt",
+          "line": 29,
+          "quote": "Save them up and send them all in January."
+        }
+      ],
+      "match_text": "",
+      "direction": "either",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    }
+  ],
+  "note": ""
+}

@@ -1,0 +1,265 @@
+{
+  "client": "hartley",
+  "request_sha256": "71597d588ef696eed38b0bdb07b767a52660bb5cb3a115f52cdf9cb31113437b",
+  "call": {
+    "model": "claude-opus-5-5",
+    "seconds": 24.2,
+    "input_tokens": 18984,
+    "output_tokens": 3185
+  },
+  "facts": [
+    {
+      "summary": "Carol Hartley keeps the books and is the contact; email her, not Ben. If you need Ben himself, phone him because he does not read email.",
+      "kind": "working_with_client",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 6,
+          "quote": "Ben asked me to handle the books from now on. Email me, not him."
+        },
+        {
+          "file": "emails.txt",
+          "line": 7,
+          "quote": "call him, he won't read email."
+        }
+      ],
+      "match_text": "",
+      "direction": "either",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Get a W-9 before the first payment to any new subcontractor; there was a 2024 penalty for missing 1099 information. Ben pays new people the same day he meets them, so check any new Contractors payee. Only Luis Garcia and Dmitri Petrov are on file.",
+      "kind": "new_payee_check",
+      "evidence": [
+        {
+          "file": "return_2025.txt",
+          "line": 6,
+          "quote": "Collect a W-9 before the first payment to any new subcontractor."
+        },
+        {
+          "file": "emails.txt",
+          "line": 14,
+          "quote": "before any new sub gets paid, get a W-9 from them."
+        },
+        {
+          "file": "emails.txt",
+          "line": 15,
+          "quote": "Ben pays people the same day he meets them."
+        }
+      ],
+      "match_text": "",
+      "direction": "money_out",
+      "account": "Contractors",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "The Ford F-150 loan payment is only 60% business use, per Ben's mileage log. It is booked to Vehicle and fuel with a 60% business memo.",
+      "kind": "business_share",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 29,
+          "quote": "Ben's mileage log says about 60% business."
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 3,
+          "quote": "Ford F-150 loan payments and fuel at 60% business use"
+        },
+        {
+          "file": "books.csv",
+          "line": 2,
+          "quote": "FORD CREDIT AUTO PMT,-890.00,Vehicle and fuel,60% business"
+        }
+      ],
+      "match_text": "FORD CREDIT AUTO PMT",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 60,
+      "min_amount": 0,
+      "confidence": 0.9
+    },
+    {
+      "summary": "Fuel for the F-150 (Shell) is treated as 60% business on the return, the same as the truck. The books do not memo it, so apply the 60% at year end.",
+      "kind": "business_share",
+      "evidence": [
+        {
+          "file": "return_2025.txt",
+          "line": 3,
+          "quote": "Ford F-150 loan payments and fuel at 60% business use"
+        },
+        {
+          "file": "books.csv",
+          "line": 7,
+          "quote": "2025-01-19,SHELL OIL,-184.67,Vehicle and fuel,"
+        }
+      ],
+      "match_text": "SHELL OIL",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 60,
+      "min_amount": 0,
+      "confidence": 0.75
+    },
+    {
+      "summary": "The Ford Credit truck payment of $890 comes out every month, around the 7th.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "books.csv",
+          "line": 2,
+          "quote": "2025-01-07,FORD CREDIT AUTO PMT,-890.00,Vehicle and fuel,60% business"
+        },
+        {
+          "file": "books.csv",
+          "line": 418,
+          "quote": "2026-10-07,FORD CREDIT AUTO PMT,-890.00,Vehicle and fuel,60% business"
+        }
+      ],
+      "match_text": "FORD CREDIT AUTO PMT",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 890,
+      "tolerance_pct": 1,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.85
+    },
+    {
+      "summary": "The State Farm insurance premium of $410 is paid monthly, around the 15th.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "books.csv",
+          "line": 6,
+          "quote": "2025-01-15,STATE FARM INSURANCE,-410.00,Insurance,"
+        },
+        {
+          "file": "books.csv",
+          "line": 425,
+          "quote": "2026-10-15,STATE FARM INSURANCE,-410.00,Insurance,"
+        }
+      ],
+      "match_text": "STATE FARM INSURANCE",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 410,
+      "tolerance_pct": 1,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.8
+    },
+    {
+      "summary": "Luis Garcia, a subcontractor with a W-9 on file, is paid by Zelle every two weeks from March through November. No payments are made December through February, when the business is off-season.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "books.csv",
+          "line": 35,
+          "quote": "2025-03-14,ZELLE TO LUIS GARCIA,-1424.53,Contractors,"
+        },
+        {
+          "file": "books.csv",
+          "line": 216,
+          "quote": "2025-11-21,ZELLE TO LUIS GARCIA,-1116.23,Contractors,"
+        },
+        {
+          "file": "books.csv",
+          "line": 269,
+          "quote": "2026-03-13,ZELLE TO LUIS GARCIA,-1055.57,Contractors,"
+        }
+      ],
+      "match_text": "ZELLE TO LUIS GARCIA",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [
+        12,
+        1,
+        2
+      ],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.7
+    },
+    {
+      "summary": "Dmitri Petrov, a subcontractor with a W-9 on file, is paid by Zelle every two weeks from March through November. No payments are made December through February.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "books.csv",
+          "line": 34,
+          "quote": "2025-03-14,ZELLE TO DMITRI PETROV,-694.22,Contractors,"
+        },
+        {
+          "file": "books.csv",
+          "line": 215,
+          "quote": "2025-11-21,ZELLE TO DMITRI PETROV,-939.61,Contractors,"
+        },
+        {
+          "file": "books.csv",
+          "line": 268,
+          "quote": "2026-03-13,ZELLE TO DMITRI PETROV,-1211.74,Contractors,"
+        }
+      ],
+      "match_text": "ZELLE TO DMITRI PETROV",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [
+        12,
+        1,
+        2
+      ],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.7
+    }
+  ],
+  "note": ""
+}

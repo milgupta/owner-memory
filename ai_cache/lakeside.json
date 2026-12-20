@@ -1,0 +1,168 @@
+{
+  "client": "lakeside",
+  "request_sha256": "6623a533bf304c4a369e66c1cce1f8c8d27de598a5f4a344d8a37eeaa6c9aed9",
+  "call": {
+    "model": "claude-opus-5-5",
+    "seconds": 21.0,
+    "input_tokens": 18986,
+    "output_tokens": 2656
+  },
+  "facts": [
+    {
+      "summary": "ATM cash deposits are Frank DeLuca putting his own money in. Book them as Owner contribution, not Sales. Customer cash comes in as branch deposits and is sales.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 14,
+          "quote": "The ATM ones are my money, not sales."
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 7,
+          "quote": "Schedule M-2: Shareholder contributions $5,000 (ATM cash deposits by Frank DeLuca)"
+        },
+        {
+          "file": "books.csv",
+          "line": 25,
+          "quote": "2025-02-11,ATM CASH DEPOSIT,2631.30,Owner contribution,Frank put money in"
+        }
+      ],
+      "match_text": "ATM CASH DEPOSIT",
+      "direction": "money_in",
+      "account": "Owner contribution",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Snap-on Credit payments repay tool financing for the scan tool and tool chest. Book them to Loan payable, not an expense.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 21,
+          "quote": "Financed the new scan tool and tool chest through Snap-on Credit"
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 6,
+          "quote": "Schedule L, loans payable: Snap-on Credit tool financing, $640 monthly"
+        },
+        {
+          "file": "books.csv",
+          "line": 12,
+          "quote": "2025-01-17,SNAP-ON CREDIT LLC,-640.00,Loan payable,tool financing"
+        }
+      ],
+      "match_text": "SNAP-ON CREDIT",
+      "direction": "money_out",
+      "account": "Loan payable",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Snap-on Credit takes $640 every month, around the 17th, on a three-year term. Payments began January 2025 in the books, although the email about the financing is dated March 2025. Confirm the payoff date, likely late 2027 or early 2028.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 21,
+          "quote": "Financed the new scan tool and tool chest through Snap-on Credit"
+        },
+        {
+          "file": "books.csv",
+          "line": 12,
+          "quote": "2025-01-17,SNAP-ON CREDIT LLC,-640.00,Loan payable,tool financing"
+        },
+        {
+          "file": "books.csv",
+          "line": 407,
+          "quote": "2026-10-17,SNAP-ON CREDIT LLC,-640.00,Loan payable,tool financing"
+        }
+      ],
+      "match_text": "SNAP-ON CREDIT",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 640,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.85
+    },
+    {
+      "summary": "NAPA core refunds are core returns on parts. Net them against Cost of goods sold rather than booking them as income.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 35,
+          "quote": "The NAPA refunds are core returns, so I'm netting them against parts cost."
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 3,
+          "quote": "Cost of goods sold (line 2): $48,200 (parts, net of core refunds)"
+        },
+        {
+          "file": "books.csv",
+          "line": 16,
+          "quote": "2025-01-22,NAPA CORE REFUND,123.30,Cost of goods sold,core return"
+        }
+      ],
+      "match_text": "NAPA CORE REFUND",
+      "direction": "money_in",
+      "account": "Cost of goods sold",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Frank DeLuca is the contact. He answers email the same day and explains unusual items directly.",
+      "kind": "working_with_client",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 13,
+          "quote": "No that's me. When I put my own money in it goes"
+        }
+      ],
+      "match_text": "",
+      "direction": "either",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.6
+    }
+  ],
+  "note": ""
+}

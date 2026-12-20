@@ -1,0 +1,163 @@
+{
+  "client": "bella",
+  "request_sha256": "bdfc1156172fbfde634f60ac038221cd3fee5a41d73f653a70fd1ffb5e49de95",
+  "call": {
+    "model": "claude-opus-5-5",
+    "seconds": 10.5,
+    "input_tokens": 20189,
+    "output_tokens": 1428
+  },
+  "facts": [
+    {
+      "summary": "Amex card ending 4417 is Gina's personal card. Payments on it from the salon account are owner draws, not expenses.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 14,
+          "quote": "4417 is my personal card. I pay it from the salon account"
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 8,
+          "quote": "Payments on personal Amex ending 4417 made from the business account are owner draws"
+        },
+        {
+          "file": "books.csv",
+          "line": 16,
+          "quote": "AMEX EPAYMENT ACH PMT CARD 4417,-1337.45,Owner draw,Gina personal card"
+        }
+      ],
+      "match_text": "AMEX EPAYMENT ACH PMT CARD 4417",
+      "direction": "money_out",
+      "account": "Owner draw",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Amex card ending 1009 is the salon card, used for supplies. Book its monthly payment to Supplies.",
+      "kind": "booking_rule",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 14,
+          "quote": "1009 is the salon card, all supplies."
+        },
+        {
+          "file": "books.csv",
+          "line": 9,
+          "quote": "AMEX EPAYMENT ACH PMT CARD 1009,-444.54,Supplies,"
+        }
+      ],
+      "match_text": "AMEX EPAYMENT ACH PMT CARD 1009",
+      "direction": "money_out",
+      "account": "Supplies",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.9
+    },
+    {
+      "summary": "Verizon wireless bill is 50% business and 50% personal; deduct only half.",
+      "kind": "business_share",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 22,
+          "quote": "My Verizon bill is half salon, half personal."
+        },
+        {
+          "file": "return_2025.txt",
+          "line": 7,
+          "quote": "Cell phone (Verizon) deducted at 50% business use per client."
+        },
+        {
+          "file": "books.csv",
+          "line": 18,
+          "quote": "VERIZON WIRELESS PAYMENTS,-175.14,Phone and internet,50% business"
+        }
+      ],
+      "match_text": "VERIZON WIRELESS",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 50,
+      "min_amount": 0,
+      "confidence": 0.95
+    },
+    {
+      "summary": "Rent to Pine Plaza LLC is $2,850 a month from January 2026, due on the 1st, lease runs through 2028. A $150 late fee applies, so a missing or late payment should be flagged.",
+      "kind": "expected_payment",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 29,
+          "quote": "Rent goes to $2,850 starting January, due on the 1st, runs"
+        },
+        {
+          "file": "emails.txt",
+          "line": 30,
+          "quote": "They charge $150 if it's late so I never miss it."
+        },
+        {
+          "file": "books.csv",
+          "line": 249,
+          "quote": "CHECK 1152 PINE PLAZA LLC,-2850.00,Rent,"
+        }
+      ],
+      "match_text": "PINE PLAZA LLC",
+      "direction": "money_out",
+      "account": "",
+      "active_until": "2028-12-31",
+      "cadence": "monthly",
+      "due_months": [],
+      "expected_amount": 2850,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.9
+    },
+    {
+      "summary": "Contact Gina Russo on Monday mornings (her day off). Never Saturdays; she is booked solid.",
+      "kind": "working_with_client",
+      "evidence": [
+        {
+          "file": "emails.txt",
+          "line": 37,
+          "quote": "Saturdays are impossible, I'm booked solid. Call me Monday mornings"
+        }
+      ],
+      "match_text": "",
+      "direction": "either",
+      "account": "",
+      "active_until": "",
+      "cadence": "none",
+      "due_months": [],
+      "expected_amount": 0,
+      "tolerance_pct": 0,
+      "except_months": [],
+      "business_pct": 0,
+      "min_amount": 0,
+      "confidence": 0.9
+    }
+  ],
+  "note": ""
+}

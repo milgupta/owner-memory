@@ -4,6 +4,10 @@ The hosted copy needs no server: every answer the app would give is saved as JSO
 called; the saved readings in ai_cache/ are replayed. The "tell Claude something new" box is
 disabled there, since it needs a live call.
 
+The handover agent page gets the sample PDFs (docs/packets/) and the recorded agent runs
+(agent_runs/ -> docs/data/agent/), which it replays step by step. Uploading a PDF needs the local
+version.
+
     python tools/build_static.py
 """
 from __future__ import annotations
@@ -16,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ownermemory import pipeline  # noqa: E402
+from ownermemory import agent, packet, pipeline, server  # noqa: E402
 
 OUT = ROOT / "docs"
 
@@ -30,6 +34,14 @@ def main() -> int:
     dump("firm.json", firm)
     for c in firm["clients"]:
         dump(f"clients/{c['id']}.json", pipeline.client_view(c["id"], offline=True))
+    (OUT / "data" / "agent").mkdir()
+    (OUT / "packets").mkdir()
+    dump("agent/samples.json", server.samples())
+    for c in firm["clients"]:
+        shutil.copy(packet.make_packet(c["id"]), OUT / "packets")
+        run = agent.RUNS_DIR / f"{c['id']}.json"
+        if run.exists():
+            dump(f"agent/{c['id']}.json", json.loads(run.read_text(encoding="utf-8")))
     page = (ROOT / "ownermemory" / "web" / "index.html").read_text(encoding="utf-8")
     page = page.replace("<style>", "<script>window.OM_STATIC = true; "
                         "document.documentElement.classList.add('light');</script>\n<style>", 1)

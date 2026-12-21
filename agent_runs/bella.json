@@ -1,0 +1,744 @@
+{
+ "model": "claude-opus-5-5",
+ "pdf_sha256": "bb1f69975f136cca6c3d8cb3f6a3682faf74d8e2415550b632127ae5bd96228f",
+ "finished": true,
+ "seconds": 53.6,
+ "usage": {
+  "input": 36101,
+  "cache_write": 37288,
+  "cache_read": 223728,
+  "output": 4503
+ },
+ "cost_usd": 0.466,
+ "events": [
+  {
+   "t": 0.7,
+   "type": "start",
+   "pages": 11,
+   "ledger_rows": 452,
+   "client": "Bella Hair Studio",
+   "text": "Got a 11-page PDF for Bella Hair Studio"
+  },
+  {
+   "t": 18.7,
+   "type": "thinking",
+   "text": "I'm going through the new month's facts now: the Amex card ending 4417 should go to owner draw as a booking rule, the Verizon bill is about half business, and the Pine Plaza rent is $2,850 due on the 1st.\n\nI'm recording the Pine Plaza rent as a monthly $2,850 payment due on the 1st, running through 2028, and I'm weighing whether to set an end date. I'm also noting a $150 late fee, the Monday-morning client call schedule with Gina Russo, and a second Amex card ending 1009 that should map to supplies. Next I'll read through the new month."
+  },
+  {
+   "t": 18.7,
+   "type": "tool",
+   "name": "read_new_month",
+   "ok": true,
+   "text": "Opened Bella Hair Studio's November books: 19 lines"
+  },
+  {
+   "t": 34.6,
+   "type": "thinking",
+   "text": "I need to note the rent for November is missing, so I'll ask the client about it. I'll also save the relevant facts."
+  },
+  {
+   "t": 34.6,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-1",
+   "kind": "booking_rule",
+   "usable": true,
+   "text": "Payments on Amex card 4417 are Gina's personal card paid from the salon account; book to Owner draw, not an expense.",
+   "pages": [
+    2,
+    3,
+    11
+   ],
+   "notes": [
+    "The bookkeeper booked 22 of 22 matching lines to Owner draw."
+   ],
+   "replaces": ""
+  },
+  {
+   "t": 34.6,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-2",
+   "kind": "business_share",
+   "usable": true,
+   "text": "Verizon wireless bill is 50% business, 50% personal; book Phone and internet at 50% business.",
+   "pages": [
+    2,
+    3,
+    11
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 34.6,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-3",
+   "kind": "expected_payment",
+   "usable": true,
+   "text": "Rent to Pine Plaza is $2,850 by check on the 1st of every month under the lease renewal running through 2028; a $150 late fee applies, so a missing or different payment should be questioned.",
+   "pages": [
+    2,
+    11
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 34.6,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-4",
+   "kind": "working_with_client",
+   "usable": true,
+   "text": "Contact Gina Russo by phone on Monday mornings (her day off); never Saturdays, she is booked solid.",
+   "pages": [
+    2
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 36.7,
+   "type": "thinking",
+   "text": "The Amex 1009 code maps to supplies, and the software already handles that correctly, so this is routine and I can skip it. Next I'll review the sources."
+  },
+  {
+   "t": 36.7,
+   "type": "tool",
+   "name": "review_sources",
+   "ok": true,
+   "text": "Reread the email and tax return: 23 lines, 16 not used by any fact"
+  },
+  {
+   "t": 41.7,
+   "type": "thinking",
+   "text": "I'm noting that the Amex 1009 salon card should map to the Supplies booking rule, and I'll save that rule since two Amex cards share a bank and it keeps things clear."
+  },
+  {
+   "t": 41.7,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-5",
+   "kind": "booking_rule",
+   "usable": true,
+   "text": "Amex card 1009 is the salon card, used for supplies; its payments book to Supplies (unlike personal card 4417).",
+   "pages": [
+    2,
+    11
+   ],
+   "notes": [
+    "The bookkeeper booked 22 of 22 matching lines to Supplies."
+   ],
+   "replaces": ""
+  },
+  {
+   "t": 41.7,
+   "type": "tool",
+   "name": "check_month",
+   "ok": true,
+   "text": "Checked November: 3 problems",
+   "problems": [
+    {
+     "id": "P1",
+     "type": "account",
+     "text": "Booked as Supplies. The owner's records say Owner draw.",
+     "line": {
+      "date": "2026-11-20",
+      "description": "AMEX EPAYMENT ACH PMT CARD 4417",
+      "amount": -756.66,
+      "booked_as": "Supplies",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P2",
+     "type": "share",
+     "text": "Booked as 100% business. Only 50% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-24",
+      "description": "VERIZON WIRELESS PAYMENTS",
+      "amount": -171.52,
+      "booked_as": "Phone and internet",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P3",
+     "type": "missing",
+     "text": "Expected this month and not on the statement.",
+     "line": null
+    }
+   ]
+  },
+  {
+   "t": 48.9,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P1",
+   "reason": "Card 4417 is Gina's personal Amex; per client email and 2025 preparer note its payments are owner draws.",
+   "line": {
+    "date": "2026-11-20",
+    "description": "AMEX EPAYMENT ACH PMT CARD 4417",
+    "amount": -756.66,
+    "booked_as": "Supplies",
+    "business_pct": 100
+   },
+   "problem_type": "account",
+   "new_account": "Owner draw",
+   "business_pct": 0,
+   "message": null
+  },
+  {
+   "t": 48.9,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P2",
+   "reason": "Client states Verizon is half business; deducted at 50% on the 2025 return and booked so every month.",
+   "line": {
+    "date": "2026-11-24",
+    "description": "VERIZON WIRELESS PAYMENTS",
+    "amount": -171.52,
+    "booked_as": "Phone and internet",
+    "business_pct": 100
+   },
+   "problem_type": "share",
+   "new_account": "Phone and internet",
+   "business_pct": 50,
+   "message": null
+  },
+  {
+   "t": 48.9,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "ask_client",
+   "problem": "P3",
+   "reason": "The $2,850 Pine Plaza rent check due Nov 1 is not on the November statement; the lease runs through 2028 and a $150 late fee applies, so only Gina can say whether it was paid another way or missed.",
+   "line": null,
+   "problem_type": "missing",
+   "new_account": "",
+   "business_pct": 0,
+   "message": {
+    "to": "Gina Russo",
+    "channel": "phone call",
+    "send_on": "Monday Dec 7, morning",
+    "text": "Hi Gina, this is the new firm that took over Dale Marlow's practice. We're going through November's books and don't see the $2,850 rent check to Pine Plaza that's normally paid on the 1st. Was November's rent paid some other way, or does it still need to go out? (Asking because of their $150 late fee.) Thanks! - Your new accounting team"
+   }
+  },
+  {
+   "t": 50.0,
+   "type": "tool",
+   "name": "check_month",
+   "ok": true,
+   "text": "Checked November: 3 problems",
+   "problems": [
+    {
+     "id": "P1",
+     "type": "account",
+     "text": "Booked as Supplies. The owner's records say Owner draw.",
+     "line": {
+      "date": "2026-11-20",
+      "description": "AMEX EPAYMENT ACH PMT CARD 4417",
+      "amount": -756.66,
+      "booked_as": "Supplies",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P2",
+     "type": "share",
+     "text": "Booked as 100% business. Only 50% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-24",
+      "description": "VERIZON WIRELESS PAYMENTS",
+      "amount": -171.52,
+      "booked_as": "Phone and internet",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P3",
+     "type": "missing",
+     "text": "Expected this month and not on the statement.",
+     "line": null
+    }
+   ]
+  },
+  {
+   "t": 53.6,
+   "type": "tool",
+   "name": "finish",
+   "ok": true,
+   "text": "Bella Hair Studio (Gina Russo), November 2026. Saved 5 facts from the packet: Amex 4417 is Gina's personal card, so it goes to Owner draw. Amex 1009 is the salon card and goes to Supplies. Verizon is 50% business. Pine Plaza rent is $2,850 on the 1st, lease through 2028, $150 late fee. Contact Gina by phone on Monday mornings, never Saturdays. Problems found: (1) Amex 4417 payment of $756.66 was booked to Supplies; changed to Owner draw. (2) Verizon $171.52 was booked 100% business; changed to 50%. (3) No Pine Plaza rent check in November. Drafted a phone call to Gina for Monday Dec 7 morning asking whether it was paid another way. Please approve the call."
+  },
+  {
+   "t": 53.6,
+   "type": "done",
+   "finished": true,
+   "seconds": 53.6,
+   "cost_usd": 0.466,
+   "summary": "Bella Hair Studio (Gina Russo), November 2026. Saved 5 facts from the packet: Amex 4417 is Gina's personal card, so it goes to Owner draw. Amex 1009 is the salon card and goes to Supplies. Verizon is 50% business. Pine Plaza rent is $2,850 on the 1st, lease through 2028, $150 late fee. Contact Gina by phone on Monday mornings, never Saturdays. Problems found: (1) Amex 4417 payment of $756.66 was booked to Supplies; changed to Owner draw. (2) Verizon $171.52 was booked 100% business; changed to 50%. (3) No Pine Plaza rent check in November. Drafted a phone call to Gina for Monday Dec 7 morning asking whether it was paid another way. Please approve the call."
+  }
+ ],
+ "state": {
+  "client_id": "bella",
+  "pages": 11,
+  "ledger_rows": 452,
+  "facts": [
+   {
+    "summary": "Payments on Amex card 4417 are Gina's personal card paid from the salon account; book to Owner draw, not an expense.",
+    "kind": "booking_rule",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "4417 is my personal card. I pay it from the salon account",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 3,
+      "quote": "Payments on personal Amex ending 4417 made from the business account are owner draws, not",
+      "found": true,
+      "found_page": 3
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-20 AMEX EPAYMENT ACH PMT CARD 4417 -1,264.66 Owner draw Gina personal card",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "AMEX EPAYMENT ACH PMT CARD 4417",
+    "direction": "money_out",
+    "account": "Owner draw",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.95,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-20",
+     "last": "2026-10-20",
+     "same_account": 22,
+     "typical_amount": 1118.32,
+     "months_seen": 22
+    },
+    "id": "fact-1"
+   },
+   {
+    "summary": "Verizon wireless bill is 50% business, 50% personal; book Phone and internet at 50% business.",
+    "kind": "business_share",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "My Verizon bill is half salon, half personal. Same as last year.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 3,
+      "quote": "Cell phone (Verizon) deducted at 50% business use per client.",
+      "found": true,
+      "found_page": 3
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-24 VERIZON WIRELESS PAYMENTS -173.49 Phone and internet 50% business",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "VERIZON WIRELESS",
+    "direction": "money_out",
+    "account": "",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 50,
+    "min_amount": 0,
+    "confidence": 0.9,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-24",
+     "last": "2026-10-24",
+     "typical_amount": 169.94,
+     "months_seen": 22
+    },
+    "id": "fact-2"
+   },
+   {
+    "summary": "Rent to Pine Plaza is $2,850 by check on the 1st of every month under the lease renewal running through 2028; a $150 late fee applies, so a missing or different payment should be questioned.",
+    "kind": "expected_payment",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "Rent goes to $2,850 starting January, due on the 1st, runs",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 2,
+      "quote": "They charge $150 if it's late so I never miss it.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-01 CHECK 1161 PINE PLAZA LLC -2,850.00 Rent",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "PINE PLAZA",
+    "direction": "money_out",
+    "account": "",
+    "active_until": "2028-12-31",
+    "cadence": "monthly",
+    "due_months": [],
+    "expected_amount": 2850,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.9,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-01",
+     "last": "2026-10-01",
+     "typical_amount": 2700.0,
+     "months_seen": 22
+    },
+    "id": "fact-3"
+   },
+   {
+    "summary": "Contact Gina Russo by phone on Monday mornings (her day off); never Saturdays, she is booked solid.",
+    "kind": "working_with_client",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "Saturdays are impossible, I'm booked solid. Call me Monday mornings, that's my day off.",
+      "found": true,
+      "found_page": 2
+     }
+    ],
+    "match_text": "",
+    "direction": "either",
+    "account": "",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.9,
+    "verified": true,
+    "backtest": {
+     "matched": 0
+    },
+    "id": "fact-4"
+   },
+   {
+    "summary": "Amex card 1009 is the salon card, used for supplies; its payments book to Supplies (unlike personal card 4417).",
+    "kind": "booking_rule",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "1009 is the salon card, all supplies.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-08 AMEX EPAYMENT ACH PMT CARD 1009 -628.24 Supplies",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "AMEX EPAYMENT ACH PMT CARD 1009",
+    "direction": "money_out",
+    "account": "Supplies",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.9,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-08",
+     "last": "2026-10-08",
+     "same_account": 22,
+     "typical_amount": 537.17,
+     "months_seen": 22
+    },
+    "id": "fact-5"
+   }
+  ],
+  "deleted": [],
+  "problems": [
+   {
+    "fact": "fact-1",
+    "line": "bella-013",
+    "type": "account",
+    "text": "Booked as Supplies. The owner's records say Owner draw.",
+    "id": "P1",
+    "key": "fact-1|bella-013|account",
+    "line_detail": {
+     "date": "2026-11-20",
+     "description": "AMEX EPAYMENT ACH PMT CARD 4417",
+     "amount": -756.66,
+     "booked_as": "Supplies",
+     "business_pct": 100
+    }
+   },
+   {
+    "fact": "fact-2",
+    "line": "bella-015",
+    "type": "share",
+    "text": "Booked as 100% business. Only 50% is business; the rest is the owner's personal share.",
+    "id": "P2",
+    "key": "fact-2|bella-015|share",
+    "line_detail": {
+     "date": "2026-11-24",
+     "description": "VERIZON WIRELESS PAYMENTS",
+     "amount": -171.52,
+     "booked_as": "Phone and internet",
+     "business_pct": 100
+    }
+   },
+   {
+    "fact": "fact-3",
+    "line": null,
+    "type": "missing",
+    "text": "Expected this month and not on the statement.",
+    "id": "P3",
+    "key": "fact-3|None|missing",
+    "line_detail": null
+   }
+  ],
+  "resolutions": [
+   {
+    "problem": "P1",
+    "action": "fix_booking",
+    "new_account": "Owner draw",
+    "business_pct": 0,
+    "reason": "Card 4417 is Gina's personal Amex; per client email and 2025 preparer note its payments are owner draws.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   },
+   {
+    "problem": "P2",
+    "action": "fix_booking",
+    "new_account": "Phone and internet",
+    "business_pct": 50,
+    "reason": "Client states Verizon is half business; deducted at 50% on the 2025 return and booked so every month.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   },
+   {
+    "problem": "P3",
+    "action": "ask_client",
+    "new_account": "",
+    "business_pct": 0,
+    "reason": "The $2,850 Pine Plaza rent check due Nov 1 is not on the November statement; the lease runs through 2028 and a $150 late fee applies, so only Gina can say whether it was paid another way or missed.",
+    "message": {
+     "to": "Gina Russo",
+     "channel": "phone call",
+     "send_on": "Monday Dec 7, morning",
+     "text": "Hi Gina, this is the new firm that took over Dale Marlow's practice. We're going through November's books and don't see the $2,850 rent check to Pine Plaza that's normally paid on the 1st. Was November's rent paid some other way, or does it still need to go out? (Asking because of their $150 late fee.) Thanks! - Your new accounting team"
+    }
+   }
+  ],
+  "month": [
+   {
+    "id": "bella-001",
+    "date": "2026-11-02",
+    "desc": "SQUARE INC DEPOSIT",
+    "amount": 2217.39,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-002",
+    "date": "2026-11-02",
+    "desc": "SQUARE INC FEE",
+    "amount": -212.9,
+    "ai_account": "Bank and card fees",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-003",
+    "date": "2026-11-04",
+    "desc": "SALLY BEAUTY SUPPLY",
+    "amount": -442.37,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-004",
+    "date": "2026-11-06",
+    "desc": "GUSTO PAYROLL",
+    "amount": -3089.72,
+    "ai_account": "Wages",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-005",
+    "date": "2026-11-06",
+    "desc": "SQUARE INC DEPOSIT",
+    "amount": 1129.66,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-006",
+    "date": "2026-11-08",
+    "desc": "AMEX EPAYMENT ACH PMT CARD 1009",
+    "amount": -661.63,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-007",
+    "date": "2026-11-08",
+    "desc": "SQUARE INC DEPOSIT",
+    "amount": 2025.34,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-008",
+    "date": "2026-11-09",
+    "desc": "SQUARE INC DEPOSIT",
+    "amount": 2214.74,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-009",
+    "date": "2026-11-11",
+    "desc": "SALLY BEAUTY SUPPLY",
+    "amount": -278.07,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-010",
+    "date": "2026-11-11",
+    "desc": "SQUARE INC DEPOSIT",
+    "amount": 2009.84,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-011",
+    "date": "2026-11-12",
+    "desc": "PSE&G ELECTRIC",
+    "amount": -261.46,
+    "ai_account": "Utilities",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-012",
+    "date": "2026-11-18",
+    "desc": "SALLY BEAUTY SUPPLY",
+    "amount": -487.12,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-013",
+    "date": "2026-11-20",
+    "desc": "AMEX EPAYMENT ACH PMT CARD 4417",
+    "amount": -756.66,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-014",
+    "date": "2026-11-20",
+    "desc": "GUSTO PAYROLL",
+    "amount": -3039.06,
+    "ai_account": "Wages",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-015",
+    "date": "2026-11-24",
+    "desc": "VERIZON WIRELESS PAYMENTS",
+    "amount": -171.52,
+    "ai_account": "Phone and internet",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-016",
+    "date": "2026-11-25",
+    "desc": "SALLY BEAUTY SUPPLY",
+    "amount": -357.35,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-017",
+    "date": "2026-11-25",
+    "desc": "SQUARE INC DEPOSIT",
+    "amount": 1366.72,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-018",
+    "date": "2026-11-26",
+    "desc": "SQUARE INC DEPOSIT",
+    "amount": 2126.0,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "bella-019",
+    "date": "2026-11-28",
+    "desc": "SQUARE INC DEPOSIT",
+    "amount": 1039.64,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   }
+  ],
+  "summary": "Bella Hair Studio (Gina Russo), November 2026. Saved 5 facts from the packet: Amex 4417 is Gina's personal card, so it goes to Owner draw. Amex 1009 is the salon card and goes to Supplies. Verizon is 50% business. Pine Plaza rent is $2,850 on the 1st, lease through 2028, $150 late fee. Contact Gina by phone on Monday mornings, never Saturdays. Problems found: (1) Amex 4417 payment of $756.66 was booked to Supplies; changed to Owner draw. (2) Verizon $171.52 was booked 100% business; changed to 50%. (3) No Pine Plaza rent check in November. Drafted a phone call to Gina for Monday Dec 7 morning asking whether it was paid another way. Please approve the call."
+ }
+}

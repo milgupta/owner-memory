@@ -163,3 +163,66 @@ def report(result: dict) -> str:
         for ff in c["false_flags"]:
             lines.append(f"   false  {ff}")
     return "\n".join(lines)
+
+
+def score_agent(runs: dict[str, dict], firm_dir: Path = reader.FIRM_DIR) -> dict:
+    """Score saved agent runs (agent_runs/<client>.json) against the planted truth: facts found,
+    November problems caught and settled, and flags raised on lines that were fine."""
+    truth = _truth(firm_dir)
+    totals = {"facts": 0, "found": 0, "rule_right": 0, "agent_facts": 0, "usable": 0, "problems": 0,
+              "caught": 0, "settled": 0, "false_flags": 0, "fixes": 0, "questions": 0, "for_accountant": 0,
+              "finished": 0, "runs": 0, "seconds": 0.0, "cost_usd": 0.0}
+    rows = []
+    for cid, t in truth["clients"].items():
+        run = runs.get(cid)
+        if not run:
+            continue
+        st = run["state"]
+        facts = st["facts"]
+        by_id = {f["id"]: f for f in facts}
+        probs = st["problems"]
+        settled = {r["problem"]: r for r in st["resolutions"]}
+        line_probs = {p["line"]: p for p in probs if p["line"]}
+        missing = [p for p in probs if not p["line"]]
+        fact_rows = [{"summary": tf["summary"], "found": bool(hit := find_fact(tf, facts)),
+                      "rule_right": bool(hit) and rule_right(tf, hit, facts)} for tf in t["facts"]]
+        expected_lines, expected_missing, prob_rows = set(), [], []
+        for e in t["expected_flags"]:
+            if "missing" in e:
+                expected_missing.append(e["missing"])
+                hit = next((p for p in missing if checker.norm(e["missing"]) in
+                            checker.norm(by_id[p["fact"]].get("match_text", ""))), None)
+                prob_rows.append({"what": f"missing: {e['missing']}", "caught": bool(hit),
+                                  "settled": bool(hit) and hit["id"] in settled})
+            else:
+                for lid in e["ids"]:
+                    expected_lines.add(lid)
+                    p = line_probs.get(lid)
+                    prob_rows.append({"what": lid, "caught": bool(p), "settled": bool(p) and p["id"] in settled})
+        false = [lid for lid in line_probs if lid not in expected_lines] + \
+                [p["id"] for p in missing if not any(checker.norm(m) in checker.norm(by_id[p["fact"]].get("match_text", ""))
+                                                     for m in expected_missing)]
+        actions = [r["action"] for r in st["resolutions"]]
+        rows.append({"client": cid, "facts": fact_rows, "problems": prob_rows, "false_flags": false})
+        totals["facts"] += len(fact_rows)
+        totals["found"] += sum(r["found"] for r in fact_rows)
+        totals["rule_right"] += sum(r["rule_right"] for r in fact_rows)
+        totals["agent_facts"] += len(facts)
+        totals["usable"] += sum(1 for f in facts if f["verified"])
+        totals["problems"] += len(prob_rows)
+        totals["caught"] += sum(r["caught"] for r in prob_rows)
+        totals["settled"] += sum(r["settled"] for r in prob_rows)
+        totals["false_flags"] += len(false)
+        totals["fixes"] += actions.count("fix_booking")
+        totals["questions"] += actions.count("ask_client")
+        totals["for_accountant"] += actions.count("leave_for_accountant")
+        totals["finished"] += bool(run.get("finished"))
+        totals["runs"] += 1
+        totals["seconds"] += run.get("seconds", 0)
+        totals["cost_usd"] = round(totals["cost_usd"] + run.get("cost_usd", 0), 3)
+    return {"totals": totals, "clients": rows}
+
+
+def load_runs(runs_dir: Path | None = None) -> dict[str, dict]:
+    runs_dir = runs_dir or reader.ROOT / "agent_runs"
+    return {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(runs_dir.glob("*.json"))}

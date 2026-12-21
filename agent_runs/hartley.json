@@ -1,0 +1,1040 @@
+{
+ "model": "claude-opus-5-5",
+ "pdf_sha256": "0d213206850b0bfab17ee4bab52a7efb220aef2e44cfe9207d2664f3840e84e4",
+ "finished": true,
+ "seconds": 67.3,
+ "usage": {
+  "input": 40544,
+  "cache_write": 35997,
+  "cache_read": 179985,
+  "output": 6354
+ },
+ "cost_usd": 0.505,
+ "events": [
+  {
+   "t": 0.7,
+   "type": "start",
+   "pages": 11,
+   "ledger_rows": 432,
+   "client": "Hartley Landscaping",
+   "text": "Got a 11-page PDF for Hartley Landscaping"
+  },
+  {
+   "t": 22.6,
+   "type": "thinking",
+   "text": "I'm checking which facts belong in the answer, starting with the instruction that Carol handles the books now and Ben should not be emailed, and I'm testing whether the quoted line is short enough to use.\n\nI'm weighing whether the short quote about Ben asking Dale to handle the books fits on one line, and I'm checking the W-9 rule against the preparer notes, where the wording seems to break across two lines. I'm also stuck on whether the fuel share should be its own fact, since the return says 60% but the bookkeeper never memoed the Shell charges.\n\nI'm deciding whether the fuel charges should count as a business-use fact, since the return says fuel is 60% business but the Shell charges were never memoed. I'll test it against the ledger. I'm also noting the Ford Credit and State Farm payments as routine monthly amounts, and the John Deere charges as routine repairs entries."
+  },
+  {
+   "t": 22.6,
+   "type": "tool",
+   "name": "read_new_month",
+   "ok": true,
+   "text": "Opened Hartley Landscaping's November books: 22 lines"
+  },
+  {
+   "t": 44.7,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-1",
+   "kind": "working_with_client",
+   "usable": true,
+   "text": "Carol Hartley handles the books: email Carol, not Ben. If Ben himself is needed, phone him; he does not read email.",
+   "pages": [
+    2
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 44.7,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-2",
+   "kind": "new_payee_check",
+   "usable": true,
+   "text": "Get a W-9 from any new subcontractor before the first payment (2024 penalty). Luis Garcia and Dmitri Petrov are on file; Ben often pays new people the same day he meets them.",
+   "pages": [
+    2,
+    3
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 44.7,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-3",
+   "kind": "business_share",
+   "usable": true,
+   "text": "Ford F-150 loan payments (Ford Credit) are 60% business per Ben's mileage log; booked to Vehicle and fuel at 60%.",
+   "pages": [
+    2,
+    3,
+    11
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 44.7,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-4",
+   "kind": "business_share",
+   "usable": true,
+   "text": "Fuel (Shell) is part of the F-150 car and truck expense the return claims at 60% business use.",
+   "pages": [
+    3
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 44.7,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-5",
+   "kind": "expected_payment",
+   "usable": true,
+   "text": "Ford Credit F-150 loan payment of $890 is due every month around the 7th.",
+   "pages": [
+    4,
+    11
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 44.8,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-6",
+   "kind": "expected_payment",
+   "usable": true,
+   "text": "State Farm insurance is $410 every month on the 15th.",
+   "pages": [
+    4,
+    11
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 47.9,
+   "type": "thinking",
+   "text": "I'm going back and forth on the Shell fuel lines: the bookkeeper never applied the 60% business-use memo, but the return states it outright, so I'm keeping it at 0.6 confidence. The fix_booking flag on those lines might be a false positive, since it's the owner's own filing, and the bookkeeper may have applied the 60% at year-end. I'll review the sources, then check."
+  },
+  {
+   "t": 47.9,
+   "type": "tool",
+   "name": "review_sources",
+   "ok": true,
+   "text": "Reread the email and tax return: 16 lines, 9 not used by any fact"
+  },
+  {
+   "t": 47.9,
+   "type": "tool",
+   "name": "check_month",
+   "ok": true,
+   "text": "Checked November: 6 problems",
+   "problems": [
+    {
+     "id": "P1",
+     "type": "new_payee",
+     "text": "First payment to this payee. The owner's rule applies here.",
+     "line": {
+      "date": "2026-11-19",
+      "description": "ZELLE TO J&R TREE SERVICE",
+      "amount": -2400.0,
+      "booked_as": "Contractors",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P2",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-07",
+      "description": "FORD CREDIT AUTO PMT",
+      "amount": -890.0,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P3",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-05",
+      "description": "SHELL OIL",
+      "amount": -93.09,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P4",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-09",
+      "description": "SHELL OIL",
+      "amount": -95.16,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P5",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-14",
+      "description": "SHELL OIL",
+      "amount": -132.68,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P6",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-21",
+      "description": "SHELL OIL",
+      "amount": -165.04,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    }
+   ]
+  },
+  {
+   "t": 60.9,
+   "type": "thinking",
+   "text": "I'm checking whether the Shell fuel should be corrected to the 60% the return reports, since the ledger never booked it that way. The filed return is the authoritative position, so I lean toward fixing it, though flagging it might be safer. The owner's rule seems to call for fixing the booking when the exact figure is given.\n\nI've settled on fixing the Shell fuel booking to match the 60% the filed return reports, since that return is the authoritative position. Next I'm turning to Carol and the W-9 message, and I need to decide whether to send it on Tuesday, Dec 1 since no time was given."
+  },
+  {
+   "t": 60.9,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "ask_client",
+   "problem": "P1",
+   "reason": "J&R Tree Service is a new subcontractor paid $2,400; the owner's rule requires a W-9 on file (2024 1099 penalty), and only Luis and Dmitri are on file.",
+   "line": {
+    "date": "2026-11-19",
+    "description": "ZELLE TO J&R TREE SERVICE",
+    "amount": -2400.0,
+    "booked_as": "Contractors",
+    "business_pct": 100
+   },
+   "problem_type": "new_payee",
+   "new_account": "",
+   "business_pct": 0,
+   "message": {
+    "to": "Carol Hartley",
+    "channel": "email",
+    "send_on": "Tuesday Dec 1",
+    "text": "Hi Carol,\n\nBen paid J&R Tree Service $2,400 by Zelle on November 19. They are new to us, so could you get a W-9 from them and send it over for our 1099 file?\n\nThanks,\nThe new firm (taking over from Marlow Tax & Books)"
+   }
+  },
+  {
+   "t": 60.9,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P2",
+   "reason": "F-150 loan payment is 60% business per the mileage log, as booked every month before.",
+   "line": {
+    "date": "2026-11-07",
+    "description": "FORD CREDIT AUTO PMT",
+    "amount": -890.0,
+    "booked_as": "Vehicle and fuel",
+    "business_pct": 100
+   },
+   "problem_type": "share",
+   "new_account": "Vehicle and fuel",
+   "business_pct": 60,
+   "message": null
+  },
+  {
+   "t": 60.9,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P3",
+   "reason": "The 2025 return claims F-150 fuel at 60% business use.",
+   "line": {
+    "date": "2026-11-05",
+    "description": "SHELL OIL",
+    "amount": -93.09,
+    "booked_as": "Vehicle and fuel",
+    "business_pct": 100
+   },
+   "problem_type": "share",
+   "new_account": "Vehicle and fuel",
+   "business_pct": 60,
+   "message": null
+  },
+  {
+   "t": 60.9,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P4",
+   "reason": "The 2025 return claims F-150 fuel at 60% business use.",
+   "line": {
+    "date": "2026-11-09",
+    "description": "SHELL OIL",
+    "amount": -95.16,
+    "booked_as": "Vehicle and fuel",
+    "business_pct": 100
+   },
+   "problem_type": "share",
+   "new_account": "Vehicle and fuel",
+   "business_pct": 60,
+   "message": null
+  },
+  {
+   "t": 60.9,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P5",
+   "reason": "The 2025 return claims F-150 fuel at 60% business use.",
+   "line": {
+    "date": "2026-11-14",
+    "description": "SHELL OIL",
+    "amount": -132.68,
+    "booked_as": "Vehicle and fuel",
+    "business_pct": 100
+   },
+   "problem_type": "share",
+   "new_account": "Vehicle and fuel",
+   "business_pct": 60,
+   "message": null
+  },
+  {
+   "t": 60.9,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P6",
+   "reason": "The 2025 return claims F-150 fuel at 60% business use.",
+   "line": {
+    "date": "2026-11-21",
+    "description": "SHELL OIL",
+    "amount": -165.04,
+    "booked_as": "Vehicle and fuel",
+    "business_pct": 100
+   },
+   "problem_type": "share",
+   "new_account": "Vehicle and fuel",
+   "business_pct": 60,
+   "message": null
+  },
+  {
+   "t": 62.7,
+   "type": "tool",
+   "name": "check_month",
+   "ok": true,
+   "text": "Checked November: 6 problems",
+   "problems": [
+    {
+     "id": "P1",
+     "type": "new_payee",
+     "text": "First payment to this payee. The owner's rule applies here.",
+     "line": {
+      "date": "2026-11-19",
+      "description": "ZELLE TO J&R TREE SERVICE",
+      "amount": -2400.0,
+      "booked_as": "Contractors",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P2",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-07",
+      "description": "FORD CREDIT AUTO PMT",
+      "amount": -890.0,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P3",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-05",
+      "description": "SHELL OIL",
+      "amount": -93.09,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P4",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-09",
+      "description": "SHELL OIL",
+      "amount": -95.16,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P5",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-14",
+      "description": "SHELL OIL",
+      "amount": -132.68,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P6",
+     "type": "share",
+     "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+     "line": {
+      "date": "2026-11-21",
+      "description": "SHELL OIL",
+      "amount": -165.04,
+      "booked_as": "Vehicle and fuel",
+      "business_pct": 100
+     }
+    }
+   ]
+  },
+  {
+   "t": 67.3,
+   "type": "tool",
+   "name": "finish",
+   "ok": true,
+   "text": "Hartley Landscaping, November 2026. Saved 6 facts: (1) contact: email Carol (she keeps the books); phone Ben, who does not read email; (2) get a W-9 before the first payment to any new subcontractor (only Luis Garcia and Dmitri Petrov are on file); (3) the F-150 loan payment (Ford Credit) is 60% business; (4) fuel (Shell) is 60% business, as on the 2025 return, though the old bookkeeper never marked fuel lines that way (confidence 0.6); (5) Ford Credit $890 is due monthly; (6) State Farm $410 is due monthly. Problems: I changed the Ford Credit payment and 4 Shell fuel lines to 60% business. Please confirm the fuel share, because the old ledger booked fuel at 100% each month and the return applied 60%. J&R Tree Service is a new subcontractor paid $2,400 on Nov 19. I drafted an email to Carol asking for their W-9. Both monthly payments arrived at the normal amounts."
+  },
+  {
+   "t": 67.3,
+   "type": "done",
+   "finished": true,
+   "seconds": 67.3,
+   "cost_usd": 0.505,
+   "summary": "Hartley Landscaping, November 2026. Saved 6 facts: (1) contact: email Carol (she keeps the books); phone Ben, who does not read email; (2) get a W-9 before the first payment to any new subcontractor (only Luis Garcia and Dmitri Petrov are on file); (3) the F-150 loan payment (Ford Credit) is 60% business; (4) fuel (Shell) is 60% business, as on the 2025 return, though the old bookkeeper never marked fuel lines that way (confidence 0.6); (5) Ford Credit $890 is due monthly; (6) State Farm $410 is due monthly. Problems: I changed the Ford Credit payment and 4 Shell fuel lines to 60% business. Please confirm the fuel share, because the old ledger booked fuel at 100% each month and the return applied 60%. J&R Tree Service is a new subcontractor paid $2,400 on Nov 19. I drafted an email to Carol asking for their W-9. Both monthly payments arrived at the normal amounts."
+  }
+ ],
+ "state": {
+  "client_id": "hartley",
+  "pages": 11,
+  "ledger_rows": 432,
+  "facts": [
+   {
+    "summary": "Carol Hartley handles the books: email Carol, not Ben. If Ben himself is needed, phone him; he does not read email.",
+    "kind": "working_with_client",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "Ben asked me to handle the books from now on. Email me, not him.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 2,
+      "quote": "call him, he won't read email.",
+      "found": true,
+      "found_page": 2
+     }
+    ],
+    "match_text": "",
+    "direction": "either",
+    "account": "",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.9,
+    "verified": true,
+    "backtest": {
+     "matched": 0
+    },
+    "id": "fact-1"
+   },
+   {
+    "summary": "Get a W-9 from any new subcontractor before the first payment (2024 penalty). Luis Garcia and Dmitri Petrov are on file; Ben often pays new people the same day he meets them.",
+    "kind": "new_payee_check",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "before any new sub gets paid, get a W-9 from them.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 2,
+      "quote": "Ben pays people the same day he meets them. Luis and Dmitri are on file.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 3,
+      "quote": "Collect a W-9 before the first payment to any new",
+      "found": true,
+      "found_page": 3
+     }
+    ],
+    "match_text": "",
+    "direction": "money_out",
+    "account": "Contractors",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.95,
+    "verified": true,
+    "backtest": {
+     "matched": 0
+    },
+    "id": "fact-2"
+   },
+   {
+    "summary": "Ford F-150 loan payments (Ford Credit) are 60% business per Ben's mileage log; booked to Vehicle and fuel at 60%.",
+    "kind": "business_share",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "Same as always with the F-150, Ben's mileage log says about 60% business.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 3,
+      "quote": "Ford F-150 loan payments and fuel at 60% business use (mileage log on file)",
+      "found": true,
+      "found_page": 3
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-07 FORD CREDIT AUTO PMT -890.00 Vehicle and fuel 60% business",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "FORD CREDIT AUTO PMT",
+    "direction": "money_out",
+    "account": "Vehicle and fuel",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 60,
+    "min_amount": 0,
+    "confidence": 0.9,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-07",
+     "last": "2026-10-07",
+     "typical_amount": 890.0,
+     "months_seen": 22
+    },
+    "id": "fact-3"
+   },
+   {
+    "summary": "Fuel (Shell) is part of the F-150 car and truck expense the return claims at 60% business use.",
+    "kind": "business_share",
+    "evidence": [
+     {
+      "page": 3,
+      "quote": "Ford F-150 loan payments and fuel at 60% business use (mileage log on file)",
+      "found": true,
+      "found_page": 3
+     }
+    ],
+    "match_text": "SHELL OIL",
+    "direction": "money_out",
+    "account": "Vehicle and fuel",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 60,
+    "min_amount": 0,
+    "confidence": 0.6,
+    "verified": true,
+    "backtest": {
+     "matched": 88,
+     "first": "2025-01-19",
+     "last": "2026-10-18",
+     "typical_amount": 127.03,
+     "months_seen": 22
+    },
+    "id": "fact-4"
+   },
+   {
+    "summary": "Ford Credit F-150 loan payment of $890 is due every month around the 7th.",
+    "kind": "expected_payment",
+    "evidence": [
+     {
+      "page": 4,
+      "quote": "2025-01-07 FORD CREDIT AUTO PMT -890.00 Vehicle and fuel 60% business",
+      "found": true,
+      "found_page": 4
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-07 FORD CREDIT AUTO PMT -890.00 Vehicle and fuel 60% business",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "FORD CREDIT AUTO PMT",
+    "direction": "money_out",
+    "account": "",
+    "active_until": "",
+    "cadence": "monthly",
+    "due_months": [],
+    "expected_amount": 890,
+    "tolerance_pct": 1,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.85,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-07",
+     "last": "2026-10-07",
+     "typical_amount": 890.0,
+     "months_seen": 22
+    },
+    "id": "fact-5"
+   },
+   {
+    "summary": "State Farm insurance is $410 every month on the 15th.",
+    "kind": "expected_payment",
+    "evidence": [
+     {
+      "page": 4,
+      "quote": "2025-01-15 STATE FARM INSURANCE -410.00 Insurance",
+      "found": true,
+      "found_page": 4
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-15 STATE FARM INSURANCE -410.00 Insurance",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "STATE FARM INSURANCE",
+    "direction": "money_out",
+    "account": "",
+    "active_until": "",
+    "cadence": "monthly",
+    "due_months": [],
+    "expected_amount": 410,
+    "tolerance_pct": 1,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.85,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-15",
+     "last": "2026-10-15",
+     "typical_amount": 410.0,
+     "months_seen": 22
+    },
+    "id": "fact-6"
+   }
+  ],
+  "deleted": [],
+  "problems": [
+   {
+    "fact": "fact-2",
+    "line": "hartley-014",
+    "type": "new_payee",
+    "text": "First payment to this payee. The owner's rule applies here.",
+    "id": "P1",
+    "key": "fact-2|hartley-014|new_payee",
+    "line_detail": {
+     "date": "2026-11-19",
+     "description": "ZELLE TO J&R TREE SERVICE",
+     "amount": -2400.0,
+     "booked_as": "Contractors",
+     "business_pct": 100
+    }
+   },
+   {
+    "fact": "fact-3",
+    "line": "hartley-005",
+    "type": "share",
+    "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+    "id": "P2",
+    "key": "fact-3|hartley-005|share",
+    "line_detail": {
+     "date": "2026-11-07",
+     "description": "FORD CREDIT AUTO PMT",
+     "amount": -890.0,
+     "booked_as": "Vehicle and fuel",
+     "business_pct": 100
+    }
+   },
+   {
+    "fact": "fact-4",
+    "line": "hartley-002",
+    "type": "share",
+    "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+    "id": "P3",
+    "key": "fact-4|hartley-002|share",
+    "line_detail": {
+     "date": "2026-11-05",
+     "description": "SHELL OIL",
+     "amount": -93.09,
+     "booked_as": "Vehicle and fuel",
+     "business_pct": 100
+    }
+   },
+   {
+    "fact": "fact-4",
+    "line": "hartley-006",
+    "type": "share",
+    "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+    "id": "P4",
+    "key": "fact-4|hartley-006|share",
+    "line_detail": {
+     "date": "2026-11-09",
+     "description": "SHELL OIL",
+     "amount": -95.16,
+     "booked_as": "Vehicle and fuel",
+     "business_pct": 100
+    }
+   },
+   {
+    "fact": "fact-4",
+    "line": "hartley-010",
+    "type": "share",
+    "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+    "id": "P5",
+    "key": "fact-4|hartley-010|share",
+    "line_detail": {
+     "date": "2026-11-14",
+     "description": "SHELL OIL",
+     "amount": -132.68,
+     "booked_as": "Vehicle and fuel",
+     "business_pct": 100
+    }
+   },
+   {
+    "fact": "fact-4",
+    "line": "hartley-018",
+    "type": "share",
+    "text": "Booked as 100% business. Only 60% is business; the rest is the owner's personal share.",
+    "id": "P6",
+    "key": "fact-4|hartley-018|share",
+    "line_detail": {
+     "date": "2026-11-21",
+     "description": "SHELL OIL",
+     "amount": -165.04,
+     "booked_as": "Vehicle and fuel",
+     "business_pct": 100
+    }
+   }
+  ],
+  "resolutions": [
+   {
+    "problem": "P1",
+    "action": "ask_client",
+    "new_account": "",
+    "business_pct": 0,
+    "reason": "J&R Tree Service is a new subcontractor paid $2,400; the owner's rule requires a W-9 on file (2024 1099 penalty), and only Luis and Dmitri are on file.",
+    "message": {
+     "to": "Carol Hartley",
+     "channel": "email",
+     "send_on": "Tuesday Dec 1",
+     "text": "Hi Carol,\n\nBen paid J&R Tree Service $2,400 by Zelle on November 19. They are new to us, so could you get a W-9 from them and send it over for our 1099 file?\n\nThanks,\nThe new firm (taking over from Marlow Tax & Books)"
+    }
+   },
+   {
+    "problem": "P2",
+    "action": "fix_booking",
+    "new_account": "Vehicle and fuel",
+    "business_pct": 60,
+    "reason": "F-150 loan payment is 60% business per the mileage log, as booked every month before.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   },
+   {
+    "problem": "P3",
+    "action": "fix_booking",
+    "new_account": "Vehicle and fuel",
+    "business_pct": 60,
+    "reason": "The 2025 return claims F-150 fuel at 60% business use.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   },
+   {
+    "problem": "P4",
+    "action": "fix_booking",
+    "new_account": "Vehicle and fuel",
+    "business_pct": 60,
+    "reason": "The 2025 return claims F-150 fuel at 60% business use.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   },
+   {
+    "problem": "P5",
+    "action": "fix_booking",
+    "new_account": "Vehicle and fuel",
+    "business_pct": 60,
+    "reason": "The 2025 return claims F-150 fuel at 60% business use.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   },
+   {
+    "problem": "P6",
+    "action": "fix_booking",
+    "new_account": "Vehicle and fuel",
+    "business_pct": 60,
+    "reason": "The 2025 return claims F-150 fuel at 60% business use.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   }
+  ],
+  "month": [
+   {
+    "id": "hartley-001",
+    "date": "2026-11-03",
+    "desc": "SITEONE LANDSCAPE SUPPLY",
+    "amount": -375.96,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-002",
+    "date": "2026-11-05",
+    "desc": "SHELL OIL",
+    "amount": -93.09,
+    "ai_account": "Vehicle and fuel",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-003",
+    "date": "2026-11-06",
+    "desc": "ZELLE TO DMITRI PETROV",
+    "amount": -770.34,
+    "ai_account": "Contractors",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-004",
+    "date": "2026-11-06",
+    "desc": "ZELLE TO LUIS GARCIA",
+    "amount": -914.25,
+    "ai_account": "Contractors",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-005",
+    "date": "2026-11-07",
+    "desc": "FORD CREDIT AUTO PMT",
+    "amount": -890.0,
+    "ai_account": "Vehicle and fuel",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-006",
+    "date": "2026-11-09",
+    "desc": "SHELL OIL",
+    "amount": -95.16,
+    "ai_account": "Vehicle and fuel",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-007",
+    "date": "2026-11-10",
+    "desc": "MOBILE DEPOSIT",
+    "amount": 2369.01,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-008",
+    "date": "2026-11-10",
+    "desc": "SITEONE LANDSCAPE SUPPLY",
+    "amount": -595.27,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-009",
+    "date": "2026-11-11",
+    "desc": "MOBILE DEPOSIT",
+    "amount": 1392.88,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-010",
+    "date": "2026-11-14",
+    "desc": "SHELL OIL",
+    "amount": -132.68,
+    "ai_account": "Vehicle and fuel",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-011",
+    "date": "2026-11-15",
+    "desc": "JOHN DEERE FINANCIAL",
+    "amount": -201.87,
+    "ai_account": "Repairs and maintenance",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-012",
+    "date": "2026-11-15",
+    "desc": "STATE FARM INSURANCE",
+    "amount": -410.0,
+    "ai_account": "Insurance",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-013",
+    "date": "2026-11-17",
+    "desc": "SITEONE LANDSCAPE SUPPLY",
+    "amount": -427.38,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-014",
+    "date": "2026-11-19",
+    "desc": "ZELLE TO J&R TREE SERVICE",
+    "amount": -2400.0,
+    "ai_account": "Contractors",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-015",
+    "date": "2026-11-20",
+    "desc": "ZELLE TO DMITRI PETROV",
+    "amount": -1042.73,
+    "ai_account": "Contractors",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-016",
+    "date": "2026-11-20",
+    "desc": "ZELLE TO LUIS GARCIA",
+    "amount": -1579.87,
+    "ai_account": "Contractors",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-017",
+    "date": "2026-11-21",
+    "desc": "MOBILE DEPOSIT",
+    "amount": 2193.6,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-018",
+    "date": "2026-11-21",
+    "desc": "SHELL OIL",
+    "amount": -165.04,
+    "ai_account": "Vehicle and fuel",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-019",
+    "date": "2026-11-24",
+    "desc": "MOBILE DEPOSIT",
+    "amount": 2530.08,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-020",
+    "date": "2026-11-24",
+    "desc": "SITEONE LANDSCAPE SUPPLY",
+    "amount": -980.07,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-021",
+    "date": "2026-11-28",
+    "desc": "MOBILE DEPOSIT",
+    "amount": 1325.34,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "hartley-022",
+    "date": "2026-11-29",
+    "desc": "MOBILE DEPOSIT",
+    "amount": 1718.57,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   }
+  ],
+  "summary": "Hartley Landscaping, November 2026. Saved 6 facts: (1) contact: email Carol (she keeps the books); phone Ben, who does not read email; (2) get a W-9 before the first payment to any new subcontractor (only Luis Garcia and Dmitri Petrov are on file); (3) the F-150 loan payment (Ford Credit) is 60% business; (4) fuel (Shell) is 60% business, as on the 2025 return, though the old bookkeeper never marked fuel lines that way (confidence 0.6); (5) Ford Credit $890 is due monthly; (6) State Farm $410 is due monthly. Problems: I changed the Ford Credit payment and 4 Shell fuel lines to 60% business. Please confirm the fuel share, because the old ledger booked fuel at 100% each month and the return applied 60%. J&R Tree Service is a new subcontractor paid $2,400 on Nov 19. I drafted an email to Carol asking for their W-9. Both monthly payments arrived at the normal amounts."
+ }
+}

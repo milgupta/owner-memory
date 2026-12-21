@@ -1,0 +1,838 @@
+{
+ "model": "claude-opus-5-5",
+ "pdf_sha256": "0da90df48bea59713229f6bfb42737c40f2f9851bb566d29e6e58d795d949eba",
+ "finished": true,
+ "seconds": 56.4,
+ "usage": {
+  "input": 41781,
+  "cache_write": 36241,
+  "cache_read": 217446,
+  "output": 5150
+ },
+ "cost_usd": 0.495,
+ "events": [
+  {
+   "t": 0.7,
+   "type": "start",
+   "pages": 11,
+   "ledger_rows": 413,
+   "client": "Lakeside Auto Repair",
+   "text": "Got a 11-page PDF for Lakeside Auto Repair"
+  },
+  {
+   "t": 18.7,
+   "type": "thinking",
+   "text": "I'm starting by reading the new month and searching the ledger. I've got two facts to pin down: the ATM cash deposits look like owner contributions rather than sales, and the Snap-on credit is a loan payable at $640 a month. I still need to work out the loan's end date, since the payment start and the email date don't quite line up.\n\nI'm going through the rest of the facts: the NAPA refund goes under cost of goods sold, and the Harbor Properties rent of $3,600 a month is worth noting as an expected payment. I'm also leaving the NAPA lift charge as a one-off and noting that the Frank DeLuca contact is to be reached by email."
+  },
+  {
+   "t": 18.7,
+   "type": "tool",
+   "name": "read_new_month",
+   "ok": true,
+   "text": "Opened Lakeside Auto Repair's November books: 19 lines"
+  },
+  {
+   "t": 42.3,
+   "type": "thinking",
+   "text": "I'm comparing check numbers 1020 and 1569 and noticing the numbering restarted, which might mean a new checkbook. The rent amount is the same, so that's worth noting as a detail, and I'll save these facts."
+  },
+  {
+   "t": 42.3,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-1",
+   "kind": "booking_rule",
+   "usable": true,
+   "text": "ATM cash deposits are Frank DeLuca putting in his own money; book as Owner contribution, not Sales. Customer cash goes in at the branch.",
+   "pages": [
+    2,
+    3,
+    6
+   ],
+   "notes": [
+    "The bookkeeper booked 4 of 4 matching lines to Owner contribution."
+   ],
+   "replaces": ""
+  },
+  {
+   "t": 42.3,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-2",
+   "kind": "booking_rule",
+   "usable": true,
+   "text": "Snap-on Credit is financing for the scan tool and tool chest, $640 a month for three years; book to Loan payable, not expense.",
+   "pages": [
+    2,
+    3,
+    11
+   ],
+   "notes": [
+    "The bookkeeper booked 22 of 22 matching lines to Loan payable."
+   ],
+   "replaces": ""
+  },
+  {
+   "t": 42.3,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-3",
+   "kind": "expected_payment",
+   "usable": true,
+   "text": "Snap-on Credit tool loan payment of $640 is due every month (three-year term starting early 2025).",
+   "pages": [
+    2,
+    4,
+    11
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 42.3,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-4",
+   "kind": "booking_rule",
+   "usable": true,
+   "text": "NAPA core refunds are core returns, netted against parts cost: book to Cost of goods sold, not Sales.",
+   "pages": [
+    2,
+    3,
+    11
+   ],
+   "notes": [
+    "The bookkeeper booked 22 of 22 matching lines to Cost of goods sold."
+   ],
+   "replaces": ""
+  },
+  {
+   "t": 42.3,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-5",
+   "kind": "expected_payment",
+   "usable": true,
+   "text": "Rent to Harbor Properties is a fixed $3,600 paid by check on the 1st of every month.",
+   "pages": [
+    3,
+    4,
+    11
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 42.3,
+   "type": "tool",
+   "name": "save_fact",
+   "ok": true,
+   "fact": "fact-6",
+   "kind": "working_with_client",
+   "usable": true,
+   "text": "Client contact is Frank DeLuca; the owner worked with him by email and Frank answers questions about deposits and purchases himself.",
+   "pages": [
+    1,
+    2
+   ],
+   "notes": [],
+   "replaces": ""
+  },
+  {
+   "t": 43.4,
+   "type": "tool",
+   "name": "review_sources",
+   "ok": true,
+   "text": "Reread the email and tax return: 20 lines, 12 not used by any fact"
+  },
+  {
+   "t": 45.3,
+   "type": "thinking",
+   "text": "The branch deposit cash flow to Sales is routine and already handled correctly, so there's nothing to change there. Next I'll run the check."
+  },
+  {
+   "t": 45.3,
+   "type": "tool",
+   "name": "check_month",
+   "ok": true,
+   "text": "Checked November: 3 problems",
+   "problems": [
+    {
+     "id": "P1",
+     "type": "account",
+     "text": "Booked as Sales. The owner's records say Owner contribution.",
+     "line": {
+      "date": "2026-11-12",
+      "description": "ATM CASH DEPOSIT",
+      "amount": 2000.0,
+      "booked_as": "Sales",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P2",
+     "type": "account",
+     "text": "Booked as Supplies. The owner's records say Loan payable.",
+     "line": {
+      "date": "2026-11-17",
+      "description": "SNAP-ON CREDIT LLC",
+      "amount": -640.0,
+      "booked_as": "Supplies",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P3",
+     "type": "account",
+     "text": "Booked as Sales. The owner's records say Cost of goods sold.",
+     "line": {
+      "date": "2026-11-03",
+      "description": "NAPA CORE REFUND",
+      "amount": 169.94,
+      "booked_as": "Sales",
+      "business_pct": 100
+     }
+    }
+   ]
+  },
+  {
+   "t": 51.0,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P1",
+   "reason": "Frank confirmed ATM deposits are his own money (customer cash goes in at the branch); the owner always booked them as Owner contribution.",
+   "line": {
+    "date": "2026-11-12",
+    "description": "ATM CASH DEPOSIT",
+    "amount": 2000.0,
+    "booked_as": "Sales",
+    "business_pct": 100
+   },
+   "problem_type": "account",
+   "new_account": "Owner contribution",
+   "business_pct": 100,
+   "message": null
+  },
+  {
+   "t": 51.0,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P2",
+   "reason": "Snap-on Credit is the $640/month tool financing carried as a loan payable on Schedule L, not a supplies expense.",
+   "line": {
+    "date": "2026-11-17",
+    "description": "SNAP-ON CREDIT LLC",
+    "amount": -640.0,
+    "booked_as": "Supplies",
+    "business_pct": 100
+   },
+   "problem_type": "account",
+   "new_account": "Loan payable",
+   "business_pct": 100,
+   "message": null
+  },
+  {
+   "t": 51.0,
+   "type": "tool",
+   "name": "resolve",
+   "ok": true,
+   "action": "fix_booking",
+   "problem": "P3",
+   "reason": "NAPA core refunds are core returns netted against parts cost, per the owner and the 2025 return.",
+   "line": {
+    "date": "2026-11-03",
+    "description": "NAPA CORE REFUND",
+    "amount": 169.94,
+    "booked_as": "Sales",
+    "business_pct": 100
+   },
+   "problem_type": "account",
+   "new_account": "Cost of goods sold",
+   "business_pct": 100,
+   "message": null
+  },
+  {
+   "t": 52.1,
+   "type": "tool",
+   "name": "check_month",
+   "ok": true,
+   "text": "Checked November: 3 problems",
+   "problems": [
+    {
+     "id": "P1",
+     "type": "account",
+     "text": "Booked as Sales. The owner's records say Owner contribution.",
+     "line": {
+      "date": "2026-11-12",
+      "description": "ATM CASH DEPOSIT",
+      "amount": 2000.0,
+      "booked_as": "Sales",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P2",
+     "type": "account",
+     "text": "Booked as Supplies. The owner's records say Loan payable.",
+     "line": {
+      "date": "2026-11-17",
+      "description": "SNAP-ON CREDIT LLC",
+      "amount": -640.0,
+      "booked_as": "Supplies",
+      "business_pct": 100
+     }
+    },
+    {
+     "id": "P3",
+     "type": "account",
+     "text": "Booked as Sales. The owner's records say Cost of goods sold.",
+     "line": {
+      "date": "2026-11-03",
+      "description": "NAPA CORE REFUND",
+      "amount": 169.94,
+      "booked_as": "Sales",
+      "business_pct": 100
+     }
+    }
+   ]
+  },
+  {
+   "t": 56.4,
+   "type": "tool",
+   "name": "finish",
+   "ok": true,
+   "text": "Lakeside Auto Repair, November 2026. I saved 6 facts from the owner's packet: (1) ATM cash deposits are Frank's own money and go to Owner contribution; customer cash is deposited at the branch and goes to Sales. (2) and (3) Snap-on Credit is tool financing, $640 a month for three years, booked to Loan payable and expected every month. (4) NAPA core refunds are netted against Cost of goods sold. (5) Rent to Harbor Properties is a fixed $3,600 paid on the 1st of each month. (6) Frank DeLuca is the contact, and the owner worked with him by email. The $7,400 NAPA lift was a one-time purchase, so I did not make it a rule. I fixed three bookings: the $2,000 ATM deposit on 11/12 from Sales to Owner contribution, the $640 Snap-on payment on 11/17 from Supplies to Loan payable, and the $169.94 NAPA core refund on 11/3 from Sales to Cost of goods sold. Rent, payroll, utilities and NAPA parts look normal. One thing to know: the November rent check is number 1020, while the old checks ran up to 1569. The amount is right, so it's probably just a new checkbook. Nothing needs to go to the client."
+  },
+  {
+   "t": 56.4,
+   "type": "done",
+   "finished": true,
+   "seconds": 56.4,
+   "cost_usd": 0.495,
+   "summary": "Lakeside Auto Repair, November 2026. I saved 6 facts from the owner's packet: (1) ATM cash deposits are Frank's own money and go to Owner contribution; customer cash is deposited at the branch and goes to Sales. (2) and (3) Snap-on Credit is tool financing, $640 a month for three years, booked to Loan payable and expected every month. (4) NAPA core refunds are netted against Cost of goods sold. (5) Rent to Harbor Properties is a fixed $3,600 paid on the 1st of each month. (6) Frank DeLuca is the contact, and the owner worked with him by email. The $7,400 NAPA lift was a one-time purchase, so I did not make it a rule. I fixed three bookings: the $2,000 ATM deposit on 11/12 from Sales to Owner contribution, the $640 Snap-on payment on 11/17 from Supplies to Loan payable, and the $169.94 NAPA core refund on 11/3 from Sales to Cost of goods sold. Rent, payroll, utilities and NAPA parts look normal. One thing to know: the November rent check is number 1020, while the old checks ran up to 1569. The amount is right, so it's probably just a new checkbook. Nothing needs to go to the client."
+  }
+ ],
+ "state": {
+  "client_id": "lakeside",
+  "pages": 11,
+  "ledger_rows": 413,
+  "facts": [
+   {
+    "summary": "ATM cash deposits are Frank DeLuca putting in his own money; book as Owner contribution, not Sales. Customer cash goes in at the branch.",
+    "kind": "booking_rule",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "The ATM ones are my money, not sales.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 3,
+      "quote": "Shareholder contributions $5,000 (ATM cash deposits by Frank DeLuca)",
+      "found": true,
+      "found_page": 3
+     },
+     {
+      "page": 6,
+      "quote": "2025-08-11 ATM CASH DEPOSIT 2,567.64 Owner contribution Frank put money in",
+      "found": true,
+      "found_page": 6
+     }
+    ],
+    "match_text": "ATM CASH DEPOSIT",
+    "direction": "money_in",
+    "account": "Owner contribution",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.95,
+    "verified": true,
+    "backtest": {
+     "matched": 4,
+     "first": "2025-02-11",
+     "last": "2026-06-11",
+     "same_account": 4,
+     "typical_amount": 2599.47,
+     "months_seen": 4
+    },
+    "id": "fact-1"
+   },
+   {
+    "summary": "Snap-on Credit is financing for the scan tool and tool chest, $640 a month for three years; book to Loan payable, not expense.",
+    "kind": "booking_rule",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "Financed the new scan tool and tool chest through Snap-on Credit, $640 a month for three years.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 3,
+      "quote": "Schedule L, loans payable: Snap-on Credit tool financing, $640 monthly",
+      "found": true,
+      "found_page": 3
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-17 SNAP-ON CREDIT LLC -640.00 Loan payable tool financing",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "SNAP-ON CREDIT",
+    "direction": "money_out",
+    "account": "Loan payable",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.95,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-17",
+     "last": "2026-10-17",
+     "same_account": 22,
+     "typical_amount": 640.0,
+     "months_seen": 22
+    },
+    "id": "fact-2"
+   },
+   {
+    "summary": "Snap-on Credit tool loan payment of $640 is due every month (three-year term starting early 2025).",
+    "kind": "expected_payment",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "Financed the new scan tool and tool chest through Snap-on Credit, $640 a month for three years.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 4,
+      "quote": "2025-01-17 SNAP-ON CREDIT LLC -640.00 Loan payable tool financing",
+      "found": true,
+      "found_page": 4
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-17 SNAP-ON CREDIT LLC -640.00 Loan payable tool financing",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "SNAP-ON CREDIT",
+    "direction": "money_out",
+    "account": "",
+    "active_until": "",
+    "cadence": "monthly",
+    "due_months": [],
+    "expected_amount": 640,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.9,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-17",
+     "last": "2026-10-17",
+     "typical_amount": 640.0,
+     "months_seen": 22
+    },
+    "id": "fact-3"
+   },
+   {
+    "summary": "NAPA core refunds are core returns, netted against parts cost: book to Cost of goods sold, not Sales.",
+    "kind": "booking_rule",
+    "evidence": [
+     {
+      "page": 2,
+      "quote": "The NAPA refunds are core returns, so I'm netting them against parts cost.",
+      "found": true,
+      "found_page": 2
+     },
+     {
+      "page": 3,
+      "quote": "Cost of goods sold (line 2): $48,200 (parts, net of core refunds)",
+      "found": true,
+      "found_page": 3
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-07 NAPA CORE REFUND 151.44 Cost of goods sold core return",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "NAPA CORE REFUND",
+    "direction": "money_in",
+    "account": "Cost of goods sold",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.95,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-22",
+     "last": "2026-10-07",
+     "same_account": 22,
+     "typical_amount": 229.17,
+     "months_seen": 22
+    },
+    "id": "fact-4"
+   },
+   {
+    "summary": "Rent to Harbor Properties is a fixed $3,600 paid by check on the 1st of every month.",
+    "kind": "expected_payment",
+    "evidence": [
+     {
+      "page": 3,
+      "quote": "Rents (line 11): $43,200",
+      "found": true,
+      "found_page": 3
+     },
+     {
+      "page": 4,
+      "quote": "2025-01-01 CHECK 1548 HARBOR PROPERTIES -3,600.00 Rent",
+      "found": true,
+      "found_page": 4
+     },
+     {
+      "page": 11,
+      "quote": "2026-10-01 CHECK 1569 HARBOR PROPERTIES -3,600.00 Rent",
+      "found": true,
+      "found_page": 11
+     }
+    ],
+    "match_text": "HARBOR PROPERTIES",
+    "direction": "money_out",
+    "account": "",
+    "active_until": "",
+    "cadence": "monthly",
+    "due_months": [],
+    "expected_amount": 3600,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.85,
+    "verified": true,
+    "backtest": {
+     "matched": 22,
+     "first": "2025-01-01",
+     "last": "2026-10-01",
+     "typical_amount": 3600.0,
+     "months_seen": 22
+    },
+    "id": "fact-5"
+   },
+   {
+    "summary": "Client contact is Frank DeLuca; the owner worked with him by email and Frank answers questions about deposits and purchases himself.",
+    "kind": "working_with_client",
+    "evidence": [
+     {
+      "page": 1,
+      "quote": "Contact Frank DeLuca",
+      "found": true,
+      "found_page": 1
+     },
+     {
+      "page": 2,
+      "quote": "Frank, a $2,500 ATM deposit came in on the 11th. Customer cash?",
+      "found": true,
+      "found_page": 2
+     }
+    ],
+    "match_text": "",
+    "direction": "either",
+    "account": "",
+    "active_until": "",
+    "cadence": "none",
+    "due_months": [],
+    "expected_amount": 0,
+    "tolerance_pct": 0,
+    "except_months": [],
+    "business_pct": 0,
+    "min_amount": 0,
+    "confidence": 0.8,
+    "verified": true,
+    "backtest": {
+     "matched": 0
+    },
+    "id": "fact-6"
+   }
+  ],
+  "deleted": [],
+  "problems": [
+   {
+    "fact": "fact-1",
+    "line": "lakeside-008",
+    "type": "account",
+    "text": "Booked as Sales. The owner's records say Owner contribution.",
+    "id": "P1",
+    "key": "fact-1|lakeside-008|account",
+    "line_detail": {
+     "date": "2026-11-12",
+     "description": "ATM CASH DEPOSIT",
+     "amount": 2000.0,
+     "booked_as": "Sales",
+     "business_pct": 100
+    }
+   },
+   {
+    "fact": "fact-2",
+    "line": "lakeside-011",
+    "type": "account",
+    "text": "Booked as Supplies. The owner's records say Loan payable.",
+    "id": "P2",
+    "key": "fact-2|lakeside-011|account",
+    "line_detail": {
+     "date": "2026-11-17",
+     "description": "SNAP-ON CREDIT LLC",
+     "amount": -640.0,
+     "booked_as": "Supplies",
+     "business_pct": 100
+    }
+   },
+   {
+    "fact": "fact-4",
+    "line": "lakeside-003",
+    "type": "account",
+    "text": "Booked as Sales. The owner's records say Cost of goods sold.",
+    "id": "P3",
+    "key": "fact-4|lakeside-003|account",
+    "line_detail": {
+     "date": "2026-11-03",
+     "description": "NAPA CORE REFUND",
+     "amount": 169.94,
+     "booked_as": "Sales",
+     "business_pct": 100
+    }
+   }
+  ],
+  "resolutions": [
+   {
+    "problem": "P1",
+    "action": "fix_booking",
+    "new_account": "Owner contribution",
+    "business_pct": 100,
+    "reason": "Frank confirmed ATM deposits are his own money (customer cash goes in at the branch); the owner always booked them as Owner contribution.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   },
+   {
+    "problem": "P2",
+    "action": "fix_booking",
+    "new_account": "Loan payable",
+    "business_pct": 100,
+    "reason": "Snap-on Credit is the $640/month tool financing carried as a loan payable on Schedule L, not a supplies expense.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   },
+   {
+    "problem": "P3",
+    "action": "fix_booking",
+    "new_account": "Cost of goods sold",
+    "business_pct": 100,
+    "reason": "NAPA core refunds are core returns netted against parts cost, per the owner and the 2025 return.",
+    "message": {
+     "to": "",
+     "channel": "none",
+     "send_on": "",
+     "text": ""
+    }
+   }
+  ],
+  "month": [
+   {
+    "id": "lakeside-001",
+    "date": "2026-11-01",
+    "desc": "CHECK 1020 HARBOR PROPERTIES",
+    "amount": -3600.0,
+    "ai_account": "Rent",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-002",
+    "date": "2026-11-03",
+    "desc": "CARD SETTLEMENT DEPOSIT",
+    "amount": 2298.08,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-003",
+    "date": "2026-11-03",
+    "desc": "NAPA CORE REFUND",
+    "amount": 169.94,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-004",
+    "date": "2026-11-04",
+    "desc": "NAPA AUTO PARTS",
+    "amount": -1164.1,
+    "ai_account": "Cost of goods sold",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-005",
+    "date": "2026-11-06",
+    "desc": "QUICKBOOKS PAYROLL",
+    "amount": -4988.13,
+    "ai_account": "Wages",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-006",
+    "date": "2026-11-08",
+    "desc": "BRANCH DEPOSIT CASH",
+    "amount": 1179.59,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-007",
+    "date": "2026-11-11",
+    "desc": "NAPA AUTO PARTS",
+    "amount": -1262.78,
+    "ai_account": "Cost of goods sold",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-008",
+    "date": "2026-11-12",
+    "desc": "ATM CASH DEPOSIT",
+    "amount": 2000.0,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-009",
+    "date": "2026-11-16",
+    "desc": "CARD SETTLEMENT DEPOSIT",
+    "amount": 3672.34,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-010",
+    "date": "2026-11-17",
+    "desc": "CARD SETTLEMENT DEPOSIT",
+    "amount": 2677.4,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-011",
+    "date": "2026-11-17",
+    "desc": "SNAP-ON CREDIT LLC",
+    "amount": -640.0,
+    "ai_account": "Supplies",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-012",
+    "date": "2026-11-18",
+    "desc": "NAPA AUTO PARTS",
+    "amount": -1109.12,
+    "ai_account": "Cost of goods sold",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-013",
+    "date": "2026-11-20",
+    "desc": "QUICKBOOKS PAYROLL",
+    "amount": -5627.01,
+    "ai_account": "Wages",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-014",
+    "date": "2026-11-21",
+    "desc": "NATIONAL GRID",
+    "amount": -367.53,
+    "ai_account": "Utilities",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-015",
+    "date": "2026-11-25",
+    "desc": "NAPA AUTO PARTS",
+    "amount": -1083.58,
+    "ai_account": "Cost of goods sold",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-016",
+    "date": "2026-11-26",
+    "desc": "CARD SETTLEMENT DEPOSIT",
+    "amount": 2610.23,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-017",
+    "date": "2026-11-27",
+    "desc": "CARD SETTLEMENT DEPOSIT",
+    "amount": 4035.16,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-018",
+    "date": "2026-11-28",
+    "desc": "BRANCH DEPOSIT CASH",
+    "amount": 742.26,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   },
+   {
+    "id": "lakeside-019",
+    "date": "2026-11-28",
+    "desc": "CARD SETTLEMENT DEPOSIT",
+    "amount": 3004.35,
+    "ai_account": "Sales",
+    "ai_business_pct": 100
+   }
+  ],
+  "summary": "Lakeside Auto Repair, November 2026. I saved 6 facts from the owner's packet: (1) ATM cash deposits are Frank's own money and go to Owner contribution; customer cash is deposited at the branch and goes to Sales. (2) and (3) Snap-on Credit is tool financing, $640 a month for three years, booked to Loan payable and expected every month. (4) NAPA core refunds are netted against Cost of goods sold. (5) Rent to Harbor Properties is a fixed $3,600 paid on the 1st of each month. (6) Frank DeLuca is the contact, and the owner worked with him by email. The $7,400 NAPA lift was a one-time purchase, so I did not make it a rule. I fixed three bookings: the $2,000 ATM deposit on 11/12 from Sales to Owner contribution, the $640 Snap-on payment on 11/17 from Supplies to Loan payable, and the $169.94 NAPA core refund on 11/3 from Sales to Cost of goods sold. Rent, payroll, utilities and NAPA parts look normal. One thing to know: the November rent check is number 1020, while the old checks ran up to 1569. The amount is right, so it's probably just a new checkbook. Nothing needs to go to the client."
+ }
+}

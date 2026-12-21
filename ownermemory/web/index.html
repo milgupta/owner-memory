@@ -95,10 +95,46 @@
   #toast.show { opacity: 1; }
   footer { max-width: 980px; margin: 0 auto; padding: 0 20px 36px; color: var(--muted); font-size: 13px; }
   :focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+  header nav { margin-left: auto; display: flex; gap: 6px; }
+  header nav a { color: var(--muted); padding: 7px 12px; border-radius: 10px; font-weight: 600; font-size: 14px; }
+  header nav a.sel { background: var(--ink); color: #fff; }
+  .drop { display: block; background: var(--panel); border: 2px dashed var(--or-line); border-radius: 22px; padding: 30px 20px; text-align: center; box-shadow: var(--shadow); cursor: pointer; transition: border-color .12s, background .12s; }
+  .drop:hover, .drop.over { border-color: var(--or); background: var(--or-soft); }
+  .drop .big { font-size: 34px; line-height: 1; margin-bottom: 8px; }
+  .drop b { font-size: 18px; display: block; }
+  .drop.off { cursor: default; opacity: .65; }
+  .drop.off:hover { border-color: var(--or-line); background: var(--panel); }
+  .label { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 26px 0 10px; }
+  .samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .sample { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+  .sample .name { font-weight: 600; }
+  .sample .row { margin-top: 0; }
+  .sample a.pdf { font-size: 13px; font-weight: 600; }
+  .runhead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; }
+  .runhead h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+  .pill { background: var(--chip); border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .pill.live { background: var(--or-soft); color: var(--or-dark); }
+  .steps { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 8px 6px; }
+  .step { display: flex; gap: 12px; padding: 9px 14px; animation: in .25s ease-out; }
+  .step + .step { border-top: 1px solid var(--line); }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } }
+  .step .ic { width: 26px; flex: none; font-size: 18px; text-align: center; }
+  .step .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .step .t { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; flex: none; padding-top: 3px; }
+  .step.think .tx { color: var(--muted); font-style: italic; font-size: 14px; }
+  .step .refused { color: var(--bad); font-size: 13.5px; margin-top: 3px; }
+  .step .sm { color: var(--muted); font-size: 13.5px; }
+  .chip { display: inline-block; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--chip); margin: 4px 4px 0 0; font-weight: 500; color: var(--ink); }
+  .chip.ok b { color: var(--ok); }
+  .chip.bad { background: var(--bad-soft); color: var(--bad); }
+  .result { display: grid; gap: 12px; margin-top: 16px; }
+  .msg { background: var(--or-soft); border-radius: 14px; padding: 12px 14px; margin-top: 10px; white-space: pre-wrap; font-size: 15px; }
+  .meta { color: var(--muted); font-size: 13.5px; }
+  .tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--or-dark); }
 </style>
 </head>
 <body>
-<header><a class="brand" href="#/">owner memory</a><a class="home" href="#/">All clients</a></header>
+<header><a class="brand" href="#/">owner memory</a><nav><a href="#/" id="nav-agent">Handover agent</a><a href="#/clients" id="nav-clients">All clients</a></nav></header>
 <main id="app"><p><span class="spin"></span>Loading…</p></main>
 <footer>Student project. The accounting firm, its owner and its clients are made up. Not affiliated with Numica.</footer>
 <div id="toast"></div>
@@ -180,7 +216,7 @@ function render() {
   if (tab === "memory") body = v.facts.map(factCard).join("") + noteBox();
   if (tab === "files") body = filesView();
   app.innerHTML = `
-    <a class="back" href="#/">← All clients</a>
+    <a class="back" href="#/clients">← All clients</a>
     <h1>${esc(v.info.name)}</h1>
     <p class="sub" style="margin-bottom:10px">${esc(v.info.business)} · ${esc(v.info.contact)}</p>
     ${v.error ? `<p class="warn">Claude hasn't read this client yet.</p>` : ""}
@@ -277,10 +313,160 @@ async function reread() {
   } catch (e) { btn.disabled = false; st.textContent = "Didn't work: " + e.message; }
 }
 
+// ---------------------------------------------------------------- the handover agent
+let runToken = 0, pdfUrl = null, runClient = null;
+const getJSON = async url => { const r = await fetch(url); if (!r.ok) throw new Error("Could not load."); return r.json(); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const short = (s, n) => (s = String(s || "")).length > n ? s.slice(0, n - 1) + "…" : s;
+
+async function agentPage() {
+  const list = await getJSON(STATIC ? "data/agent/samples.json" : "/api/agent/samples");
+  app.innerHTML = `
+    <h1>Drop in the owner's PDF. <span>Claude does the handover.</span></h1>
+    <p class="sub">Claude reads the packet a retiring owner left for a client, writes down what he knew, checks the first month after the sale, fixes what it can and drafts questions for the rest. You just approve.</p>
+    <label class="drop ${STATIC ? "off" : ""}" id="drop">
+      <div class="big">📄</div><b>${STATIC ? "Upload works in the local version" : "Drop a handover PDF here"}</b>
+      <span class="meta">${STATIC ? "This page can't call Claude. Pick a sample below to watch a real recorded run." : "or click to choose a file"}</span>
+      ${STATIC ? "" : `<input type="file" accept="application/pdf" id="file" hidden>`}
+    </label>
+    <div class="label">Or try a sample packet</div>
+    <div class="samples">${list.map(s => `
+      <div class="sample"><div><div class="name">${esc(s.name)}</div><div class="meta">${esc(s.business)}</div></div>
+        <div class="row"><button class="main" data-sample="${s.id}" ${STATIC && !s.recorded ? "disabled" : ""}>${STATIC ? "▶ Watch" : "▶ Run"}</button>
+        <a class="pdf" href="${esc(s.pdf)}" target="_blank" rel="noopener">See the PDF</a></div></div>`).join("")}</div>
+    <div id="run"></div>`;
+  app.querySelectorAll("[data-sample]").forEach(b => b.onclick = () => {
+    runClient = b.dataset.sample; pdfUrl = list.find(s => s.id === runClient).pdf;
+    STATIC ? replay(runClient) : startRun({sample: runClient});
+  });
+  if (STATIC) return;
+  const drop = document.getElementById("drop"), file = document.getElementById("file");
+  file.onchange = () => file.files[0] && upload(file.files[0]);
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; f && upload(f); };
+}
+
+function upload(f) {
+  if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) return toast("That isn't a PDF.");
+  if (f.size > 32 * 1024 * 1024) return toast("PDFs up to 32 MB.");
+  pdfUrl = URL.createObjectURL(f); runClient = null;
+  startRun(f);
+}
+
+function runShell(title, pill) {
+  const box = document.getElementById("run");
+  box.innerHTML = `<div class="runhead"><h2>${esc(title)}</h2><span class="pill live" id="pill">${pill}</span><span class="pill" id="clock">0s</span></div>
+    <div class="steps" id="steps"></div><div id="res"></div>`;
+  box.scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+async function startRun(src) {
+  const token = ++runToken;
+  runShell("Claude is working", `<span class="spin"></span>Live`);
+  const r = await fetch("/api/agent/run", src instanceof Blob
+    ? {method: "POST", headers: {"Content-Type": "application/pdf"}, body: src}
+    : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(src)});
+  const data = await r.json();
+  if (!r.ok) { addStep({type: "error", text: data.error || "Could not start."}); return; }
+  let n = 0;
+  while (token === runToken) {
+    const st = await getJSON(`/api/agent/run/${data.run_id}?after=${n}`);
+    st.events.forEach(addStep); n += st.events.length;
+    if (st.done) { finishRun(st.result, false); break; }
+    await sleep(800);
+  }
+}
+
+async function replay(cid) {
+  const token = ++runToken;
+  const rec = await getJSON(`data/agent/${cid}.json`);
+  runShell("Replay of a real run", "Recorded");
+  for (const ev of rec.events) {
+    if (token !== runToken) return;
+    if (ev.type === "done") break;
+    addStep(ev);
+    await sleep(ev.type === "thinking" ? 1100 : ev.type === "start" ? 700 : 450);
+  }
+  if (token === runToken) finishRun(rec, true);
+}
+
+const pageLink = p => `${esc(pdfUrl)}#page=${p}`;
+function addStep(ev) {
+  const steps = document.getElementById("steps"); if (!steps) return;
+  const c = document.getElementById("clock"); if (c && ev.t != null) c.textContent = Math.round(ev.t) + "s";
+  if (ev.type === "done") return;
+  let ic = "•", tx = "", cls = "";
+  if (ev.type === "start") { ic = "📄"; tx = esc(ev.text); }
+  else if (ev.type === "thinking") { ic = "💭"; cls = "think"; tx = esc(short(ev.text, 260)); }
+  else if (ev.type === "say") { ic = "💬"; tx = esc(short(ev.text, 300)); }
+  else if (ev.type === "error") { ic = "❌"; tx = `<span class="refused">${esc(ev.text)}</span>`; }
+  else if (ev.type === "tool") {
+    const n = ev.name;
+    if (n === "save_fact") {
+      ic = ev.usable ? "🧠" : "⚠️";
+      tx = `<span class="tag">${ev.replaces ? "Corrected" : "Remembered"}</span> ${esc(ev.text)}<br>` +
+        (ev.pages || []).map(p => `<a class="chip ${ev.usable ? "ok" : "bad"}" href="${pageLink(p)}" target="_blank" rel="noopener">${ev.usable ? "<b>✓</b> " : "✗ "}page ${p}</a>`).join("") +
+        (ev.usable ? "" : `<div class="refused">Code couldn't find the quote on that page, so this isn't used yet.</div>`);
+    } else if (n === "resolve") {
+      const l = ev.line;
+      const what = l ? `${esc(l.description)} <span class="amt">${usd(l.amount)}</span>` : "missing payment";
+      if (ev.action === "fix_booking") { ic = "🔧"; tx = `<span class="tag">Fixed</span> ${what}: ` + (ev.problem_type === "share"
+          ? `booked ${ev.business_pct}% business` : `<span class="no" style="color:var(--bad);text-decoration:line-through">${esc(l?.booked_as)}</span> → <b style="color:var(--ok)">${esc(ev.new_account)}</b>`); }
+      else if (ev.action === "ask_client") { ic = "✉️"; tx = `<span class="tag">Drafted a ${esc(ev.message.channel)}</span> to ${esc(ev.message.to)} about ${what}<div class="sm">${esc(ev.message.send_on)}</div>`; }
+      else { ic = "👤"; tx = `<span class="tag">For you</span> ${what}: ${esc(ev.reason)}`; }
+    } else {
+      ic = {search_ledger: "🔎", delete_fact: "🗑️", read_new_month: "📅", check_month: "🧮", review_sources: "📖", finish: "✅"}[n] || "•";
+      tx = esc(n === "finish" ? "Done. " + short(ev.text, 400) : ev.text);
+    }
+    if (ev.error) tx += `<div class="refused">Code said no: ${esc(ev.error)}</div>`;
+  }
+  steps.insertAdjacentHTML("beforeend", `<div class="step ${cls}"><span class="ic">${ic}</span><span class="tx">${tx}</span><span class="t">${Math.round(ev.t ?? 0)}s</span></div>`);
+}
+
+function finishRun(res, recorded) {
+  const pill = document.getElementById("pill");
+  if (!res) { pill.textContent = "Stopped"; return; }
+  pill.className = "pill"; pill.innerHTML = res.finished ? "✓ Finished" : "Stopped";
+  if (!recorded) document.querySelector(".runhead h2").textContent = res.finished ? "Handover done" : "The agent stopped";
+  document.getElementById("clock").textContent = `${Math.round(res.seconds)}s · $${res.cost_usd.toFixed(2)}`;
+  const st = res.state, probs = Object.fromEntries(st.problems.map(p => [p.id, p]));
+  const fixes = st.resolutions.filter(r => r.action === "fix_booking");
+  const asks = st.resolutions.filter(r => r.action === "ask_client");
+  const yours = st.resolutions.filter(r => r.action === "leave_for_accountant");
+  const lineOf = r => probs[r.problem]?.line_detail;
+  document.getElementById("res").innerHTML = `
+    ${recorded ? `<p class="meta" style="margin-top:12px">This is a replay of a real run of the agent on this PDF, sped up. It really took ${Math.round(res.seconds)} seconds and cost $${res.cost_usd.toFixed(2)}.</p>` : ""}
+    <div class="stats" style="margin:16px 0 0">
+      <div class="stat"><b>${st.facts.length}</b><span>things remembered</span></div>
+      <div class="stat or"><b>${fixes.length}</b><span>bookings fixed</span></div>
+      <div class="stat or"><b>${asks.length}</b><span>questions drafted</span></div>
+      <div class="stat"><b>${yours.length}</b><span>left for you</span></div>
+    </div>
+    <div class="result">
+      ${st.summary ? `<div class="card"><div class="tag">Claude's summary</div><div style="margin-top:6px">${esc(st.summary)}</div></div>` : ""}
+      ${asks.map(r => { const l = lineOf(r), m = r.message; return `<div class="card"><div class="top"><span class="what">✉️ ${esc(m.channel[0].toUpperCase() + m.channel.slice(1))} to ${esc(m.to)}</span><span class="meta">${esc(m.send_on)}</span></div>
+        <div class="msg">${esc(m.text)}</div><div class="meta" style="margin-top:8px">Draft. Nothing is sent until you approve it.</div></div>`; }).join("")}
+      ${fixes.map(r => { const l = lineOf(r); return l ? `<div class="card"><div class="top"><span class="what">🔧 ${esc(l.description)}</span><span class="amt">${usd(l.amount)}</span></div>
+        <div class="lines">${r.new_account ? `<div><span class="k">Booked as</span><span class="no">${esc(l.booked_as)}</span></div><div><span class="k">Should be</span><span class="yes">${esc(r.new_account)}</span></div>`
+          : `<div><span class="k">Booked as</span><span class="no">100% business</span></div><div><span class="k">Should be</span><span class="yes">${r.business_pct}% business</span></div>`}</div>
+        <div class="why"><b>Why:</b> ${esc(r.reason)}</div></div>` : ""; }).join("")}
+      ${yours.map(r => `<div class="card"><div class="what">👤 For you</div><div class="why">${esc(r.reason)}</div></div>`).join("")}
+      <div class="card"><div class="what" style="margin-bottom:6px">🧠 What Claude remembers</div>
+        ${st.facts.map(f => `<div style="padding:8px 0;border-top:1px solid var(--line)">${esc(f.summary)}<br>${f.evidence.map(e => `<a class="chip ${e.found ? "ok" : "bad"}" href="${pageLink(e.page)}" target="_blank" rel="noopener">${e.found ? "<b>✓</b> " : "✗ "}page ${e.page}</a>`).join("")}</div>`).join("")}
+      </div>
+      <div class="row"><button class="main" id="approve">Approve all</button><span class="meta">Demo only: nothing is booked or sent.</span></div>
+    </div>`;
+  document.getElementById("approve").onclick = () => toast("Approved. (Demo: nothing was booked or sent.)");
+}
+
 async function route() {
   const h = location.hash || "#/";
   scrollTo(0, 0);
-  try { h.startsWith("#/client/") ? await client(h.split("/")[2]) : await home(); }
+  runToken++;
+  document.getElementById("nav-agent").classList.toggle("sel", !h.startsWith("#/client"));
+  document.getElementById("nav-clients").classList.toggle("sel", h.startsWith("#/client"));
+  try { h.startsWith("#/client/") ? await client(h.split("/")[2]) : h === "#/clients" ? await home() : await agentPage(); }
   catch (e) { app.innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
 }
 window.addEventListener("hashchange", route);

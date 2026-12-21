@@ -178,5 +178,82 @@ class EndToEndTests(unittest.TestCase):
         self.assertTrue(all(fl["fact"] in ids for fl in v["flags"]))
 
 
+
+# ------------------------------------------------------------------ the handover agent (no API calls)
+
+from ownermemory import agent, packet  # noqa: E402
+
+NO_MSG = {"to": "", "channel": "none", "send_on": "", "text": ""}
+
+
+def agent_fact(**kw):
+    base = dict(summary="s", kind="booking_rule", evidence=[], match_text="", direction="either", account="",
+                active_until="", cadence="none", due_months=[], expected_amount=0, tolerance_pct=0,
+                except_months=[], business_pct=0, min_amount=0, confidence=0.9, replaces="")
+    return {**base, **kw}
+
+
+class PacketTest(unittest.TestCase):
+    def test_every_ledger_row_reads_back_from_the_pdf(self):
+        for c in reader.firm()["clients"]:
+            parsed = packet.read_packet(packet.make_packet(c["id"]).read_bytes())
+            hist = reader.load_client(c["id"])["history"]
+            self.assertEqual(parsed["client_id"], c["id"])
+            self.assertEqual(len(parsed["ledger"]), len(hist), c["id"])
+            for a, b in zip(parsed["ledger"], hist):
+                self.assertEqual((a["date"], a["description"], round(a["amount"], 2), a["account"], a["memo"]),
+                                 (b["date"], b["description"], round(b["amount"], 2), b["account"], b.get("memo") or ""))
+
+
+class HandoverToolsTest(unittest.TestCase):
+    def setUp(self):
+        self.h = agent.Handover(packet.make_packet("bella").read_bytes())
+
+    def test_quote_must_be_on_the_page(self):
+        good = self.h.save_fact(**agent_fact(match_text="CARD 4417", account="Owner draw",
+                                       evidence=[{"page": 2, "quote": "4417 is my personal card"}]))
+        bad = self.h.save_fact(**agent_fact(match_text="CARD 4417", account="Owner draw",
+                                      evidence=[{"page": 2, "quote": "4417 is the salon's business card"}]))
+        self.assertTrue(good["usable"])
+        self.assertFalse(bad["usable"])
+        self.assertEqual(good["old_ledger"]["same_account"], good["old_ledger"]["matched"])
+
+    def test_fix_must_follow_the_owners_rule_and_finish_needs_everything(self):
+        self.h.save_fact(**agent_fact(match_text="CARD 4417", account="Owner draw",
+                                evidence=[{"page": 2, "quote": "4417 is my personal card"}]))
+        self.assertIn("error", self.h.finish("too early"))
+        self.h.review_sources()
+        self.assertIn("error", self.h.finish("not checked"))
+        probs = self.h.check_month()["problems"]
+        self.assertEqual([p["line"] for p in probs], ["bella-013"])
+        self.assertIn("error", self.h.resolve(probs[0]["id"], "fix_booking", "Supplies", 0, "r", NO_MSG))
+        self.assertIn("error", self.h.finish("problem open"))
+        self.assertIn("settled", self.h.resolve(probs[0]["id"], "fix_booking", "Owner draw", 0, "owner's rule", NO_MSG))
+        self.assertTrue(self.h.finish("done")["finished"])
+
+    def test_missing_payment_needs_a_question_not_a_fix(self):
+        self.h.save_fact(**agent_fact(kind="expected_payment", match_text="PINE PLAZA", cadence="monthly",
+                                evidence=[{"page": 2, "quote": "Rent goes to $2,850 starting January"}]))
+        p = self.h.check_month()["problems"][0]
+        self.assertEqual(p["type"], "missing")
+        self.assertIn("error", self.h.resolve(p["id"], "fix_booking", "Rent", 0, "r", NO_MSG))
+        self.assertIn("error", self.h.resolve(p["id"], "ask_client", "", 0, "r", NO_MSG))
+        msg = {"to": "Gina", "channel": "phone call", "send_on": "Monday", "text": "Was rent paid?"}
+        self.assertIn("settled", self.h.resolve(p["id"], "ask_client", "", 0, "only she knows", msg))
+
+    def test_review_sources_lists_email_and_return_lines(self):
+        lines = self.h.review_sources()["lines"]
+        self.assertTrue(any("Verizon" in x["line"] for x in lines))
+        self.assertFalse(any(x["line"].startswith("From:") for x in lines))
+
+
+class AgentRunsTest(unittest.TestCase):
+    def test_saved_runs_score(self):
+        runs = evaluate.load_runs()
+        self.assertEqual(len(runs), 8)
+        t = evaluate.score_agent(runs)["totals"]
+        self.assertEqual((t["found"], t["caught"], t["settled"], t["false_flags"], t["finished"]), (26, 21, 21, 0, 8))
+
+
 if __name__ == "__main__":
     unittest.main()

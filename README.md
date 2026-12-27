@@ -38,7 +38,9 @@ What a categorizer can't know is what the old owner knew. This project is my att
                                      review_sources                   --->  every email and return line, with
                                                                             the facts that cite it
                                      finish                           --->  refused until every problem is
-                                                                            settled and the packet was reread
+                                                                            settled, the packet was reread, and
+                                                                            the month was checked against the
+                                                                            final facts
 ```
 
 Claude decides the order and checks its own work. When code says a quote is not on the page, or refuses a fix
@@ -147,7 +149,7 @@ accountants to judge which facts matter.
 python3.11 -m venv .venv && .venv/bin/pip install -r requirements-ai.txt
 .venv/bin/python -m ownermemory serve             # http://127.0.0.1:8767, uses saved readings
 .venv/bin/python -m ownermemory evaluate          # the scores above, from saved readings
-.venv/bin/python -m unittest discover tests       # 28 tests, no API calls
+.venv/bin/python -m unittest discover tests       # 31 tests, no API calls
 ```
 
 To run the agent live: `ant auth login` (or set `ANTHROPIC_API_KEY`), start `serve`, and drop a PDF on the page or

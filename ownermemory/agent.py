@@ -16,7 +16,8 @@ Claude gets the whole PDF and a small set of tools, and decides on its own what 
   review_sources    a second reading pass: every line of the email and tax return pages, with the
                     facts that cite it, so the agent rereads each one (a line can say more than the
                     fact taken from it). finish is refused until it has been called.
-  finish            hand back the result; refused while any problem is unsettled
+  finish            hand back the result; refused while any problem is unsettled, or when a fact
+                    changed after the last check_month
 
 Nothing is booked or sent. Fixes and drafts are proposals the accountant approves.
 Every step is reported to `on_event`, which the web page shows as it happens.
@@ -159,7 +160,8 @@ TOOLS = [
                     "that quote it. Use it to reread everything before finishing.",
      "input_schema": _obj({})},
     {"name": "finish", "strict": True,
-     "description": "Hand the finished handover to the accountant. Refused while a problem is unsettled.",
+     "description": "Hand the finished handover to the accountant. Refused while a problem is unsettled, "
+                    "or if facts changed since the last check_month.",
      "input_schema": _obj({"summary": {"type": "string"}})},
 ]
 
@@ -208,6 +210,19 @@ class Handover:
     def usable(self) -> list[dict]:
         return [f for f in self.facts.values() if f["verified"]]
 
+    def _drop(self, fid: str, why: str) -> None:
+        """Remove a fact, and the problems it raised along with their resolutions."""
+        fact = self.facts.pop(fid)
+        self.deleted.append({**fact, "why": why})
+        self.problems = {p: v for p, v in self.problems.items() if v["fact"] != fid}
+        self.resolutions = {p: v for p, v in self.resolutions.items() if p in self.problems}
+        self._check_is_stale(fact)
+
+    def _check_is_stale(self, fact: dict) -> None:
+        """A changed fact means the last check no longer covers the facts, if the check uses that fact."""
+        if fact["verified"] and fact["kind"] in checker.ACTIONABLE:
+            self.checked = False
+
     # ---- tools
     def search_ledger(self, text: str) -> dict:
         key = checker.norm(text)
@@ -222,7 +237,7 @@ class Handover:
     def save_fact(self, **f: Any) -> dict:
         replaces = f.pop("replaces", "")
         if replaces and replaces in self.facts:
-            self.deleted.append({**self.facts.pop(replaces), "why": "replaced by a corrected fact"})
+            self._drop(replaces, "replaced by a corrected fact")
         self._n += 1
         fid = f"fact-{self._n}"
         f["match_text"] = f.get("match_text", "").strip()
@@ -231,6 +246,7 @@ class Handover:
         f["backtest"] = reader.backtest(f, self.ledger)
         f["id"] = fid
         self.facts[fid] = f
+        self._check_is_stale(f)
         notes = []
         for e in f["evidence"]:
             if not e["found"]:
@@ -248,7 +264,7 @@ class Handover:
     def delete_fact(self, id: str, reason: str) -> dict:  # noqa: A002
         if id not in self.facts:
             return {"error": f"no saved fact {id}"}
-        self.deleted.append({**self.facts.pop(id), "why": reason})
+        self._drop(id, reason)
         return {"deleted": id}
 
     def read_new_month(self) -> dict:
@@ -333,7 +349,7 @@ class Handover:
         if not self.reviewed:
             return {"error": "refused: call review_sources and reread the packet first"}
         if self.cid and not self.checked:
-            return {"error": "refused: run check_month first"}
+            return {"error": "refused: run check_month first; it has not been run since the facts last changed"}
         left = [x for x in self.problems if x not in self.resolutions]
         if left:
             return {"error": f"refused: still open: {', '.join(left)}"}

@@ -231,6 +231,40 @@ class HandoverToolsTest(unittest.TestCase):
         self.assertIn("settled", self.h.resolve(probs[0]["id"], "fix_booking", "Owner draw", 0, "owner's rule", NO_MSG))
         self.assertTrue(self.h.finish("done")["finished"])
 
+    def test_fact_saved_after_the_check_must_be_checked_before_finishing(self):
+        self.h.check_month()
+        self.h.review_sources()
+        self.h.save_fact(**agent_fact(match_text="CARD 4417", account="Owner draw",
+                                evidence=[{"page": 2, "quote": "4417 is my personal card"}]))
+        self.assertIn("check_month", self.h.finish("one fact was never checked")["error"])
+        self.assertEqual([p["line"] for p in self.h.check_month()["problems"]], ["bella-013"])
+
+    def test_fact_that_cannot_change_the_check_does_not_force_another(self):
+        self.h.check_month()
+        self.h.review_sources()
+        quote = [{"page": 2, "quote": "4417 is my personal card"}]
+        self.h.save_fact(**agent_fact(kind="working_with_client", evidence=quote))
+        self.h.save_fact(**agent_fact(match_text="CARD 4417", account="Owner draw",
+                                evidence=[{"page": 2, "quote": "words that are not there"}]))
+        self.assertTrue(self.h.finish("done")["finished"])
+
+    def test_dropping_or_replacing_a_fact_drops_its_problems(self):
+        card = agent_fact(match_text="CARD 4417", account="Owner draw",
+                          evidence=[{"page": 2, "quote": "4417 is my personal card"}])
+        first = self.h.save_fact(**card)["id"]
+        old = self.h.check_month()["problems"][0]["id"]
+        second = self.h.save_fact(**{**card, "replaces": first})["id"]
+        self.assertIn("error", self.h.resolve(old, "fix_booking", "Owner draw", 0, "r", NO_MSG))
+        new = self.h.check_month()["problems"][0]["id"]
+        self.assertIn("settled", self.h.resolve(new, "fix_booking", "Owner draw", 0, "r", NO_MSG))
+        self.h.delete_fact(second, "wrong")
+        state = self.h.snapshot()
+        self.assertEqual((state["problems"], state["resolutions"]), ([], []))
+        self.h.review_sources()
+        self.assertIn("error", self.h.finish("not rechecked"))
+        self.assertEqual(self.h.check_month()["problems"], [])
+        self.assertTrue(self.h.finish("done")["finished"])
+
     def test_missing_payment_needs_a_question_not_a_fix(self):
         self.h.save_fact(**agent_fact(kind="expected_payment", match_text="PINE PLAZA", cadence="monthly",
                                 evidence=[{"page": 2, "quote": "Rent goes to $2,850 starting January"}]))

@@ -85,6 +85,26 @@ class CheckerTests(unittest.TestCase):
         present = [line("a", "CHECK 1201 PINE PLAZA LLC", -2850, "Rent")]
         self.assertEqual(checker.check_month([f], present, [], "2026-11"), [])
 
+    def test_expected_payment_of_the_wrong_amount(self):
+        def flagged(*amounts, month="2026-11", **kw):
+            f = fact(**{**dict(kind="expected_payment", match_text="PINE PLAZA", cadence="monthly", expected_amount=2850), **kw})
+            lines = [line(str(i), "CHECK 1201 PINE PLAZA LLC", a, "Rent") for i, a in enumerate(amounts)]
+            return [(x["type"], x["line"]) for x in checker.check_month([f], lines, [], month)]
+
+        self.assertEqual(flagged(-2850), [])
+        self.assertEqual(flagged(-2850.4), [])                                 # rounding
+        self.assertEqual(flagged(-2700), [("amount", "0")])                    # short
+        self.assertEqual(flagged(-5700), [("amount", "0")])                    # doubled
+        self.assertEqual(flagged(-2700, tolerance_pct=10), [])                 # the fact allows it
+        self.assertEqual(flagged(-1425, -1425), [])                            # paid in two parts
+        self.assertEqual(flagged(-2850, -2850), [])                            # e.g. wages twice a month
+        self.assertEqual(flagged(-2850, -900), [("amount", "1")])
+        self.assertEqual(flagged(-900, expected_amount=0), [])                 # the fact gives no amount
+        self.assertEqual(flagged(-900, except_months=[11]), [])
+        self.assertEqual(flagged(-900, active_until="2026-08-31"), [])         # a booking rule's job
+        self.assertEqual(flagged(-900, cadence="quarterly", due_months=[1, 4, 6, 9]), [])
+        self.assertEqual(flagged(-900, cadence="quarterly", due_months=[1, 4, 6, 9], month="2026-09"), [("amount", "0")])
+
     def test_quarterly_payment_not_due_is_not_missing(self):
         f = fact(kind="expected_payment", match_text="USATAXPYMT", cadence="quarterly", due_months=[1, 4, 6, 9])
         self.assertEqual(checker.check_month([f], [], [], "2026-11"), [])
@@ -274,6 +294,15 @@ class HandoverToolsTest(unittest.TestCase):
         self.assertIn("error", self.h.resolve(p["id"], "ask_client", "", 0, "r", NO_MSG))
         msg = {"to": "Gina", "channel": "phone call", "send_on": "Monday", "text": "Was rent paid?"}
         self.assertIn("settled", self.h.resolve(p["id"], "ask_client", "", 0, "only she knows", msg))
+
+    def test_short_rent_needs_a_question_not_a_fix(self):
+        self.h.month = [line("bella-x", "CHECK 1201 PINE PLAZA LLC", -2700, "Rent")]
+        self.h.save_fact(**agent_fact(kind="expected_payment", match_text="PINE PLAZA", cadence="monthly", expected_amount=2850,
+                                evidence=[{"page": 2, "quote": "Rent goes to $2,850 starting January"}]))
+        p = self.h.check_month()["problems"][0]
+        self.assertEqual((p["type"], p["line"]), ("amount", "bella-x"))
+        self.assertIn("$2,700.00 this month", p["text"])
+        self.assertIn("error", self.h.resolve(p["id"], "fix_booking", "Rent", 0, "r", NO_MSG))
 
     def test_review_sources_lists_email_and_return_lines(self):
         lines = self.h.review_sources()["lines"]

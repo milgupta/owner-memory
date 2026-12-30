@@ -6,7 +6,9 @@ and what should be true of them). This module applies those rules mechanically:
   booking_rule        lines matching the text should be booked to `account`; after
                       `active_until`, any matching line is flagged because the arrangement ended
   expected_payment    a matching line should appear this month (monthly, or quarterly in
-                      `due_months`), unless the month is in `except_months`
+                      `due_months`), unless the month is in `except_months`; if the fact gives
+                      an `expected_amount`, the payment should also be that amount, within
+                      `tolerance_pct` (0 means exactly)
   usual_amount        matching lines should be within `tolerance_pct` of `expected_amount`,
                       except in `except_months`
   business_share      matching lines are only `business_pct` percent business, so a line booked
@@ -53,6 +55,20 @@ def money(x: float) -> str:
     return f"${abs(x):,.2f}"
 
 
+def _wrong_amounts(fact: dict, hits: list[dict]) -> list[dict]:
+    """The lines of an expected payment that are not the amount the fact gives, if it gives one."""
+    exp = float(fact.get("expected_amount") or 0)
+    # Unlike usual_amount, no tolerance means a fixed amount. A dollar covers rounding.
+    slack = max(1.0, exp * float(fact.get("tolerance_pct") or 0) / 100)
+
+    def right(amount: float) -> bool:
+        return abs(abs(amount) - exp) <= slack
+
+    if exp <= 0 or right(sum(ln["amount"] for ln in hits)):  # one payment, or one paid in parts
+        return []
+    return [ln for ln in hits if not right(ln["amount"])]
+
+
 def check_month(facts: Iterable[dict], month_lines: list[dict], history: list[dict], month: str) -> list[dict]:
     """Return flags. Each flag names the fact that raised it and, unless it is about a missing
     payment, the line it is about."""
@@ -82,9 +98,15 @@ def check_month(facts: Iterable[dict], month_lines: list[dict], history: list[di
             cadence = fact.get("cadence", "none")
             due = cadence == "monthly" or (cadence == "quarterly" and m in set(fact.get("due_months") or []))
             until = fact.get("active_until") or ""
-            if due and m not in except_months and not (until and f"{month}-01" > until) and not hits:
+            applies = due and m not in except_months and not (until and f"{month}-01" > until)
+            if applies and not hits:
                 flags.append({"fact": fid, "line": None, "type": "missing",
                               "text": "Expected this month and not on the statement."})
+            elif applies:
+                for ln in _wrong_amounts(fact, hits):
+                    flags.append({"fact": fid, "line": ln["id"], "type": "amount",
+                                  "text": f"{money(ln['amount'])} this month. The owner's records say it should "
+                                          f"be {money(fact['expected_amount'])}."})
 
         elif kind == "usual_amount":
             exp = float(fact.get("expected_amount") or 0)

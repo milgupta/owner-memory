@@ -8,7 +8,8 @@ and what should be true of them). This module applies those rules mechanically:
   expected_payment    a matching line should appear this month (monthly, or quarterly in
                       `due_months`), unless the month is in `except_months`; if the fact gives
                       an `expected_amount`, the payment should also be that amount, within
-                      `tolerance_pct` (0 means exactly)
+                      `tolerance_pct` (0 means exactly), and not arrive more often in a
+                      month than it ever did in the old books
   usual_amount        matching lines should be within `tolerance_pct` of `expected_amount`,
                       except in `except_months`
   business_share      matching lines are only `business_pct` percent business, so a line booked
@@ -24,6 +25,7 @@ the accountant has not rejected them.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import Iterable
 
 ACTIONABLE = {"booking_rule", "expected_payment", "usual_amount", "business_share", "new_payee_check"}
@@ -69,6 +71,31 @@ def _wrong_amounts(fact: dict, hits: list[dict]) -> list[dict]:
     return [ln for ln in hits if not right(ln["amount"])]
 
 
+def _extra_payments(fact: dict, hits: list[dict], history: list[dict], month: str) -> list[dict]:
+    """Payments of a fixed amount beyond the most the old books show in one month, latest last.
+
+    The old books decide how often is normal, because some payees are paid twice a month on purpose.
+    Without old payments to compare with, nothing is said.
+    """
+    exp = float(fact.get("expected_amount") or 0)
+    if exp <= 0 or len(hits) < 2:
+        return []
+    per_month = Counter(h["date"][:7] for h in history
+                        if matches(fact, h["description"]) and _direction_ok(fact, h["amount"]))
+    if not per_month:
+        return []
+    allowed = max(per_month.values())
+    y, m = (int(p) for p in month.split("-"))
+    before = f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"
+    if fact.get("cadence") == "monthly" and before not in per_month and any(h["date"][:7] == before for h in history):
+        allowed += 1  # last month's payment came late
+    wrong = {ln["id"] for ln in _wrong_amounts(fact, hits)}
+    full = sorted((ln for ln in hits if ln["id"] not in wrong), key=lambda ln: ln["date"])
+    if len(full) < 2 or abs(sum(ln["amount"] for ln in full)) < 1.5 * exp:  # one payment, paid in parts
+        return []
+    return full[allowed:]
+
+
 def check_month(facts: Iterable[dict], month_lines: list[dict], history: list[dict], month: str) -> list[dict]:
     """Return flags. Each flag names the fact that raised it and, unless it is about a missing
     payment, the line it is about."""
@@ -107,6 +134,10 @@ def check_month(facts: Iterable[dict], month_lines: list[dict], history: list[di
                     flags.append({"fact": fid, "line": ln["id"], "type": "amount",
                                   "text": f"{money(ln['amount'])} this month. The owner's records say it should "
                                           f"be {money(fact['expected_amount'])}."})
+                for ln in _extra_payments(fact, hits, history, month):
+                    flags.append({"fact": fid, "line": ln["id"], "type": "repeat",
+                                  "text": f"Another {money(ln['amount'])} payment this month, more than the old books "
+                                          f"show in any month. It may have been paid twice, or early for next month."})
 
         elif kind == "usual_amount":
             exp = float(fact.get("expected_amount") or 0)

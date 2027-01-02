@@ -143,8 +143,13 @@ cents with `claude-opus-5-5`.
 **Fixed payments of the wrong size.** For a payment that should arrive every month, Claude also writes down the amount
 when it is fixed, such as rent or a loan. Code now checks it. No planted problem tests this, so I changed each such
 November payment by 10% down, 10% up and double: all 24 changes to the saved reading's payments are flagged, and none
-were before. Run on the 22 old months, the same rules flag only the 12 months before Bella's rent went up. A fixed
-payment made twice in one month is not flagged, because some payees are paid twice on purpose.
+were before. Run on the 22 old months, the same rules flag only the 12 months before Bella's rent went up.
+
+**Fixed payments made twice.** Some payees are paid twice a month on purpose, so the old books decide what is normal:
+a fixed payment is flagged when it arrives more often in a month than it ever did in 22 months of history. I repeated
+each of the 8 fixed payments that arrived in November, and all 8 repeats are flagged (none were before). Run on the old
+months, each compared only with the months before it, the check raises no false alarms in 168 client-months. It stays
+quiet when last month's payment came late, and when there is no history to compare with.
 
 **Limits.** I wrote the invented files myself, so they are cleaner than a real retiring owner's inbox. Eight clients
 is small. The rules cover six kinds of facts. A real version would need scanned returns, years of email, and
@@ -156,7 +161,7 @@ accountants to judge which facts matter.
 python3.11 -m venv .venv && .venv/bin/pip install -r requirements-ai.txt
 .venv/bin/python -m ownermemory serve             # http://127.0.0.1:8767, uses saved readings
 .venv/bin/python -m ownermemory evaluate          # the scores above, from saved readings
-.venv/bin/python -m unittest discover tests       # 33 tests, no API calls
+.venv/bin/python -m unittest discover tests       # 35 tests, no API calls
 ```
 
 To run the agent live: `ant auth login` (or set `ANTHROPIC_API_KEY`), start `serve`, and drop a PDF on the page or

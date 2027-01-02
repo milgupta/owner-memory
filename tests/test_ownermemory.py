@@ -105,6 +105,27 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(flagged(-900, cadence="quarterly", due_months=[1, 4, 6, 9]), [])
         self.assertEqual(flagged(-900, cadence="quarterly", due_months=[1, 4, 6, 9], month="2026-09"), [("amount", "0")])
 
+    def test_fixed_payment_made_twice(self):
+        def flagged(per_month, *days, amount=-2850, months=("08", "09", "10"), **kw):
+            f = fact(**{**dict(kind="expected_payment", match_text="PINE PLAZA", cadence="monthly", expected_amount=2850), **kw})
+            old = [{"description": "CHECK 1100 PINE PLAZA LLC", "date": f"2026-{m}-{d:02d}", "amount": -2850, "account": "Rent"}
+                   for m in months for d in range(1, per_month + 1)]
+            old.append({"description": "ACME SUPPLY", "date": "2026-10-20", "amount": -5, "account": "Supplies"})
+            lines = [line(str(d), "CHECK 1201 PINE PLAZA LLC", amount, "Rent", d=f"2026-11-{d:02d}") for d in days]
+            return [(x["type"], x["line"]) for x in checker.check_month([f], lines, old, "2026-11")]
+
+        self.assertEqual(flagged(1, 1), [])
+        self.assertEqual(flagged(1, 9, 1), [("repeat", "9")])                  # the later one, in any order
+        self.assertEqual(flagged(1, 1, 2, 9), [("repeat", "2"), ("repeat", "9")])
+        self.assertEqual(flagged(2, 1, 15), [])                                # always paid twice a month
+        self.assertEqual(flagged(2, 1, 15, 20), [("repeat", "20")])
+        self.assertEqual(flagged(1, 1, 9, months=("08", "09")), [])            # October's came late
+        self.assertEqual(flagged(1, 1, 9, 20, months=("08", "09")), [("repeat", "20")])
+        self.assertEqual(flagged(0, 1, 9), [])                                 # nothing old to compare with
+        self.assertEqual(flagged(1, 1, 9, amount=-1425), [])                   # paid in two parts
+        self.assertEqual(flagged(1, 1, 9, expected_amount=0), [])
+        self.assertEqual(flagged(1, 1, 9, except_months=[11]), [])
+
     def test_quarterly_payment_not_due_is_not_missing(self):
         f = fact(kind="expected_payment", match_text="USATAXPYMT", cadence="quarterly", due_months=[1, 4, 6, 9])
         self.assertEqual(checker.check_month([f], [], [], "2026-11"), [])
@@ -302,6 +323,15 @@ class HandoverToolsTest(unittest.TestCase):
         p = self.h.check_month()["problems"][0]
         self.assertEqual((p["type"], p["line"]), ("amount", "bella-x"))
         self.assertIn("$2,700.00 this month", p["text"])
+        self.assertIn("error", self.h.resolve(p["id"], "fix_booking", "Rent", 0, "r", NO_MSG))
+
+    def test_rent_paid_twice_is_found_with_the_ledger_from_the_pdf(self):
+        self.h.month = [line("bella-x", "CHECK 1201 PINE PLAZA LLC", -2850, "Rent"),
+                        line("bella-y", "CHECK 1209 PINE PLAZA LLC", -2850, "Rent", d="2026-11-20")]
+        self.h.save_fact(**agent_fact(kind="expected_payment", match_text="PINE PLAZA", cadence="monthly", expected_amount=2850,
+                                evidence=[{"page": 2, "quote": "Rent goes to $2,850 starting January"}]))
+        p, = self.h.check_month()["problems"]
+        self.assertEqual((p["type"], p["line"]), ("repeat", "bella-y"))
         self.assertIn("error", self.h.resolve(p["id"], "fix_booking", "Rent", 0, "r", NO_MSG))
 
     def test_review_sources_lists_email_and_return_lines(self):
